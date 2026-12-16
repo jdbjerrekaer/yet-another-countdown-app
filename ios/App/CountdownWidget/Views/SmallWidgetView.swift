@@ -14,6 +14,103 @@ struct SmallWidgetView: View {
     @Environment(\.colorScheme) var colorScheme
     
     var body: some View {
+        if countdownStyle == .focus || isToday {
+            heroLayout
+        } else {
+            headerLayout
+        }
+    }
+
+    private var isToday: Bool { countdown.isComplete && !countdown.isPast }
+
+    /// Same language as the medium/large focus widgets: emoji + big number on top,
+    /// title and date/phrase/progress below, tinted with the event colour.
+    private var heroLayout: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            HStack(alignment: .top, spacing: 6) {
+                emojiBadgeView
+                Spacer(minLength: 0)
+                if !isToday {
+                    VStack(alignment: .trailing, spacing: -3) {
+                        Text(primaryText)
+                            .font(.system(size: 44, weight: .heavy, design: .rounded))
+                            .monospacedDigit()
+                            .foregroundColor(foregroundColor)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.5)
+                            .padding(.top, -capTopInset(44))
+                        Text(primaryUnit)
+                            .font(.system(size: 12, weight: .semibold))
+                            .foregroundColor(mutedColor)
+                    }
+                }
+            }
+
+            Spacer(minLength: 4)
+
+            Text(event.title)
+                .font(.system(size: 15, weight: .bold))
+                .foregroundColor(foregroundColor)
+                .lineLimit(isToday ? 2 : 1)
+                .minimumScaleFactor(0.85)
+
+            if isToday {
+                Text(RelativeTime.todayText(lang))
+                    .font(.system(size: 22, weight: .heavy, design: .rounded))
+                    .foregroundColor(.blue)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.6)
+            } else if countdown.isPast {
+                Text(elapsedPhrase)
+                    .font(.system(size: 11, weight: .medium))
+                    .foregroundColor(mutedColor)
+                    .lineLimit(2)
+                    .minimumScaleFactor(0.85)
+                    .padding(.top, 1)
+            } else {
+                if let date = targetDate {
+                    Text(formatDate(date, countdown: countdown, countdownStyle: countdownStyle))
+                        .font(.system(size: 11, weight: .medium))
+                        .foregroundColor(mutedColor)
+                        .lineLimit(1)
+                        .padding(.top, 1)
+                }
+                progressBar.padding(.top, 6)
+            }
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+        .background(alignment: .topLeading) {
+            if widgetRenderingMode == .fullColor, let hex = event.emojiColor {
+                // Bleeds past the content margins to the widget edge.
+                LinearGradient(colors: [Color(hex: hex).opacity(0.28), Color(hex: hex).opacity(0)],
+                               startPoint: .topLeading, endPoint: .bottomTrailing)
+                    .padding(-40)
+            }
+        }
+    }
+
+    private var elapsedPhrase: String {
+        guard let target = targetDate else { return "" }
+        return RelativeTime.phrase(
+            target: target,
+            includeTime: event.hasTime ?? false,
+            legacy: event.resolveLegacy(globalLegacy: WidgetDataSync.shared.isLegacyTimeFormat()),
+            lang: lang
+        )
+    }
+
+    private var progressBar: some View {
+        GeometryReader { geo in
+            ZStack(alignment: .leading) {
+                Capsule().fill(mutedColor.opacity(0.2))
+                Capsule().fill(accentColor)
+                    .frame(width: max(5, geo.size.width * min(max(progress, 0), 1)))
+            }
+        }
+        .frame(height: 5)
+    }
+
+    private var headerLayout: some View {
         VStack(alignment: .leading, spacing: 0) {
             // Header with emoji badge
             HStack {
@@ -286,6 +383,13 @@ struct SmallWidgetView: View {
             return formatter.string(from: date)
         }
     }
+}
+
+/// Space between a Text's top edge and its digit tops; subtract it so a big number lines up with the badge top.
+/// shortcut: assumes full size, off by a few points when minimumScaleFactor shrinks a long number.
+func capTopInset(_ size: CGFloat) -> CGFloat {
+    let f = UIFont.systemFont(ofSize: size, weight: .heavy)
+    return f.ascender - f.capHeight
 }
 
 // MARK: - Progress Bars View

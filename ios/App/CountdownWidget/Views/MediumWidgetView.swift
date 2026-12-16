@@ -14,6 +14,130 @@ struct MediumWidgetView: View {
     @Environment(\.colorScheme) var colorScheme
     
     var body: some View {
+        if usesHeroLayout {
+            heroLayout
+        } else {
+            headerLayout
+        }
+    }
+
+    /// Focus style, today, and classic count-ups: the number is the hero so the
+    /// widget reads at a glance instead of leaving the middle empty.
+    private var usesHeroLayout: Bool {
+        countdownStyle == .focus || (countdown.isComplete && !countdown.isPast)
+            || (countdownStyle == .classic && countdown.isPast)
+    }
+
+    private var showsWash: Bool {
+        widgetRenderingMode == .fullColor && event.emojiColor != nil
+    }
+
+    private var heroLayout: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(alignment: .top, spacing: 12) {
+                VStack(alignment: .leading, spacing: 0) {
+                    emojiBadgeView
+                    Spacer(minLength: 6)
+                    Text(event.title)
+                        .font(.system(size: 16, weight: .bold))
+                        .foregroundColor(foregroundColor)
+                        .lineLimit(2)
+                        .minimumScaleFactor(0.85)
+                    // Count-ups show "… ago" in place of the date, like the small widget.
+                    if !countdown.isPast, let date = targetDate {
+                        Text(formatDate(date, countdown: countdown, countdownStyle: countdownStyle))
+                            .font(.system(size: 12, weight: .medium))
+                            .foregroundColor(mutedColor)
+                            .lineLimit(1)
+                            .padding(.top, 2)
+                    }
+                    if !countdown.isComplete || countdown.isPast {
+                        Text(heroPhrase)
+                            .font(.system(size: 12, weight: .medium))
+                            .foregroundColor(mutedColor)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.8)
+                            .padding(.top, 1)
+                    }
+                }
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+
+                heroNumberView
+                    .frame(maxHeight: .infinity, alignment: .topTrailing)
+            }
+
+            if !countdown.isPast && !countdown.isComplete {
+                progressBar
+            }
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(alignment: .topLeading) {
+            if showsWash, let hex = event.emojiColor {
+                // Bleeds past the content margins to the widget edge.
+                LinearGradient(colors: [Color(hex: hex).opacity(0.28), Color(hex: hex).opacity(0)],
+                               startPoint: .topLeading, endPoint: .bottomTrailing)
+                    .padding(-40)
+            }
+        }
+    }
+
+    @ViewBuilder
+    private var heroNumberView: some View {
+        if countdown.isComplete && !countdown.isPast {
+            Text(RelativeTime.todayText(lang))
+                .font(.system(size: 30, weight: .heavy, design: .rounded))
+                .foregroundColor(.blue)
+                .multilineTextAlignment(.trailing)
+                .lineLimit(2)
+                .minimumScaleFactor(0.6)
+        } else {
+            VStack(alignment: .trailing, spacing: 0) {
+                Text(heroValue.formattedWithoutSeparator)
+                    .font(.system(size: 58, weight: .heavy, design: .rounded))
+                    .monospacedDigit()
+                    .foregroundColor(foregroundColor)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.5)
+                    .padding(.top, -capTopInset(58))
+                Text(RelativeTime.label(heroUnitKey, lang))
+                    .font(.system(size: 13, weight: .semibold))
+                    .foregroundColor(mutedColor)
+                    .offset(y: -4)
+            }
+        }
+    }
+
+    /// Days since for count-ups; days left, or hours on a timed event's last day.
+    private var heroValue: Int {
+        if countdown.isPast { return countdown.daysSince }
+        return countdown.days > 0 ? countdown.days : countdown.hours
+    }
+
+    private var heroUnitKey: String {
+        !countdown.isPast && countdown.days == 0 ? "hours" : "days"
+    }
+
+    /// Count-ups: the full "2 months, 5 days ago" phrase, same as the in-app card.
+    /// Upcoming: the hours and minutes the big day count leaves out.
+    private var heroPhrase: String {
+        if countdown.isPast { return elapsedPhrase }
+        let mins = "\(countdown.minutes) \(RelativeTime.label("min", lang))"
+        return countdown.days > 0 ? "\(countdown.hours) \(RelativeTime.label("hours", lang)) · \(mins)" : mins
+    }
+
+    private var progressBar: some View {
+        GeometryReader { geo in
+            ZStack(alignment: .leading) {
+                Capsule().fill(mutedColor.opacity(0.2))
+                Capsule()
+                    .fill(accentColor)
+                    .frame(width: max(6, geo.size.width * min(max(progress, 0), 1)))
+            }
+        }
+        .frame(height: 6)
+    }
+
+    private var headerLayout: some View {
         VStack(alignment: .leading, spacing: 0) {
             // Header with emoji badge, title and date
             HStack(spacing: 12) {

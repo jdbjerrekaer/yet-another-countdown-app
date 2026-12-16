@@ -671,6 +671,28 @@ struct TripleLargeWidgetView: View {
     @Environment(\.colorScheme) var colorScheme
 
     var body: some View {
+        if countdownStyle == .visual {
+            listLayout
+        } else {
+            // Focus: one card per event, same hero-number language as the medium widget.
+            VStack(spacing: 8) {
+                ForEach(Array([event1, event2, event3].enumerated()), id: \.offset) { _, event in
+                    if let event {
+                        Link(destination: URL(string: "countdownapp://edit?id=\(event.id)")!) {
+                            HeroRowView(event: event, appearanceMode: appearanceMode,
+                                        widgetRenderingMode: widgetRenderingMode, now: now)
+                        }
+                    } else {
+                        EmptyRowView(appearanceMode: appearanceMode)
+                            .frame(maxHeight: .infinity)
+                    }
+                }
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+        }
+    }
+
+    private var listLayout: some View {
         VStack(spacing: 0) {
             if let event1 = event1 {
                 Link(destination: URL(string: "countdownapp://edit?id=\(event1.id)")!) {
@@ -977,6 +999,144 @@ struct EventRowView: View {
             let dayText = countdown.days == 1 ? "day" : "days"
             return dateStr + " · \(countdown.days) \(dayText)"
         }
+    }
+}
+
+/// Large-widget focus row: tinted card, emoji, title, date or elapsed phrase, big day count.
+@available(iOS 17.0, *)
+struct HeroRowView: View {
+    let event: CountdownEvent
+    let appearanceMode: WidgetAppearanceMode
+    let widgetRenderingMode: WidgetRenderingMode
+    let now: Date
+
+    @Environment(\.colorScheme) var colorScheme
+
+    var body: some View {
+        let target = event.isRecurring ? event.getNextRecurringDate() : event.targetDateAsDate
+        let cd = CountdownTime.calculate(from: target, now: now, allDay: !(event.hasTime ?? false))
+        let lang = WidgetDataSync.shared.appLanguage()
+        let isToday = cd.isComplete && !cd.isPast
+
+        HStack(spacing: 12) {
+            badge
+            VStack(alignment: .leading, spacing: 3) {
+                Text(event.title)
+                    .font(.system(size: 15, weight: .bold))
+                    .foregroundColor(foreground)
+                    .lineLimit(1)
+                Text(subtitle(target: target, countdown: cd, lang: lang))
+                    .font(.system(size: 12, weight: .medium))
+                    .foregroundColor(muted)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
+                if !cd.isPast && !isToday {
+                    progressBar.padding(.top, 4)
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+
+            if isToday {
+                Text(RelativeTime.todayText(lang))
+                    .font(.system(size: 20, weight: .heavy, design: .rounded))
+                    .foregroundColor(.blue)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.6)
+            } else {
+                VStack(alignment: .trailing, spacing: -2) {
+                    Text((cd.isPast ? cd.daysSince : (cd.days > 0 ? cd.days : cd.hours)).formattedWithoutSeparator)
+                        .font(.system(size: 36, weight: .heavy, design: .rounded))
+                        .monospacedDigit()
+                        .foregroundColor(foreground)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.5)
+                    Text(RelativeTime.label(!cd.isPast && cd.days == 0 ? "hours" : "days", lang))
+                        .font(.system(size: 11, weight: .semibold))
+                        .foregroundColor(muted)
+                }
+                .frame(minWidth: 72, alignment: .trailing) // keeps the three progress bars the same length
+            }
+        }
+        .padding(.horizontal, 12)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(cardFill, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+    }
+
+    /// Count-ups need the "ago" phrase for direction; upcoming rows show the date (the bar shows progress).
+    private func subtitle(target: Date?, countdown: CountdownTime, lang: String) -> String {
+        guard let target else { return "" }
+        let f = DateFormatter()
+        f.dateFormat = Calendar.current.component(.year, from: target) == Calendar.current.component(.year, from: now)
+            ? "MMM d" : "MMM d, yyyy"
+        let date = f.string(from: target)
+        guard countdown.isPast else { return event.isRecurring ? "\(RelativeTime.label("next", lang)): \(date)" : date }
+        let phrase = RelativeTime.phrase(target: target, now: now, includeTime: event.hasTime ?? false,
+                                         legacy: event.resolveLegacy(globalLegacy: WidgetDataSync.shared.isLegacyTimeFormat()),
+                                         lang: lang)
+        return phrase
+    }
+
+    private var accent: Color {
+        if widgetRenderingMode == .accented { return .accentColor }
+        if widgetRenderingMode == .vibrant { return .white }
+        return event.emojiColor.map { Color(hex: $0) } ?? .blue
+    }
+
+    private var cardFill: AnyShapeStyle {
+        if widgetRenderingMode == .fullColor, let hex = event.emojiColor {
+            let c = Color(hex: hex)
+            return AnyShapeStyle(LinearGradient(colors: [c.opacity(0.30), c.opacity(0.10)],
+                                                startPoint: .topLeading, endPoint: .bottomTrailing))
+        }
+        return AnyShapeStyle(foreground.opacity(0.06))
+    }
+
+    private var foreground: Color { appearanceMode == .dark ? .white : .primary }
+    private var muted: Color { appearanceMode == .dark ? Color.white.opacity(0.7) : .secondary }
+
+    private var progressBar: some View {
+        let p = min(max(WidgetDataSync.shared.calculateProgress(for: event), 0), 1)
+        return GeometryReader { geo in
+            ZStack(alignment: .leading) {
+                Capsule().fill(muted.opacity(0.2))
+                Capsule().fill(accent).frame(width: max(5, geo.size.width * p))
+            }
+        }
+        .frame(height: 5)
+    }
+
+    @ViewBuilder
+    private var badge: some View {
+        ZStack {
+            Group {
+                if widgetRenderingMode == .fullColor, let hex = event.emojiColor {
+                    let c = Color(hex: hex)
+                    RoundedRectangle(cornerRadius: 13)
+                        .fill(LinearGradient(colors: [c, c.opacity(0.7)], startPoint: .topLeading, endPoint: .bottomTrailing))
+                } else {
+                    RoundedRectangle(cornerRadius: 13).fill(foreground.opacity(0.15))
+                }
+            }
+            .frame(width: 46, height: 46)
+            .emojiContainerClip(EmojiShape(rawValueOrDefault: event.emojiShape))
+
+            // Drawn as an image so the emoji keeps its colours in Clear/Tinted modes.
+            if let img = emojiImage(event.emoji, size: 24) {
+                if #available(iOS 18.0, *) {
+                    Image(uiImage: img).widgetAccentedRenderingMode(.fullColor)
+                } else {
+                    Image(uiImage: img)
+                }
+            } else {
+                Text(event.emoji).font(.system(size: 24))
+            }
+        }
+    }
+
+    private func emojiImage(_ emoji: String, size: CGFloat) -> UIImage? {
+        let attrs = [NSAttributedString.Key.font: UIFont.systemFont(ofSize: size)]
+        let s = (emoji as NSString).size(withAttributes: attrs)
+        return UIGraphicsImageRenderer(size: s).image { _ in (emoji as NSString).draw(at: .zero, withAttributes: attrs) }
     }
 }
 
