@@ -7,6 +7,11 @@ listing: cancels an open review submission, then upserts name/subtitle, descript
 keywords/promo/whatsNew and the APP_IPHONE_67 screenshot set for every locale in
 metadata.json (screenshots from final/<locale>/, existing ones replaced).
 submit:  attaches the given build and submits the version for review.
+
+  uv run --with pyjwt --with cryptography --with requests python publish.py screenshots 2026.12.17
+
+screenshots: replaces only the APP_IPHONE_67 screenshots of the given (editable) version
+with ../final-pastel/<locale>/; text and whatsNew are left alone.
 """
 import hashlib, json, sys, time
 from pathlib import Path
@@ -69,8 +74,8 @@ def upsert(list_path, create_type, rel_name, rel_type, rel_id, locale, attrs, ex
     return call("POST", f"/v1/{create_type}", body)["data"]["id"]
 
 
-def upload_screenshots(loc_id, locale):
-    files = sorted((HERE / "final" / locale).glob("*.png"))
+def upload_screenshots(loc_id, locale, folder=HERE / "final"):
+    files = sorted((folder / locale).glob("*.png"))
     assert len(files) == 5, f"{locale}: {len(files)} screenshots"
     sets = get(f"/v1/appStoreVersionLocalizations/{loc_id}/appScreenshotSets")["data"]
     set_id = next((s["id"] for s in sets if s["attributes"]["screenshotDisplayType"] == "APP_IPHONE_67"), None)
@@ -116,6 +121,19 @@ def listing():
         upload_screenshots(loc_id, locale)
 
 
+def screenshots(version_string):
+    global VERSION
+    VERSION = version_string
+    v = version()
+    state = v["attributes"]["appStoreState"]
+    assert state in EDITABLE, f"{VERSION} is {state}; screenshots can only change on an editable version"
+    ver_locs = {l["attributes"]["locale"]: l["id"] for l in get(f"/v1/appStoreVersions/{v['id']}/appStoreVersionLocalizations")["data"]}
+    missing = set(META) - set(ver_locs)
+    assert not missing, f"version {VERSION} lacks locales {sorted(missing)}; run listing first"
+    for locale in META:
+        upload_screenshots(ver_locs[locale], locale, HERE.parent / "final-pastel")
+
+
 def submit(build_number):
     v = version()
     builds = get(f"/v1/builds?filter[app]={APP_ID}&filter[version]={build_number}")["data"]
@@ -138,4 +156,5 @@ def submit(build_number):
 
 
 if __name__ == "__main__":
-    {"listing": lambda: listing(), "submit": lambda: submit(sys.argv[2])}[sys.argv[1]]()
+    {"listing": lambda: listing(), "submit": lambda: submit(sys.argv[2]),
+     "screenshots": lambda: screenshots(sys.argv[2])}[sys.argv[1]]()
