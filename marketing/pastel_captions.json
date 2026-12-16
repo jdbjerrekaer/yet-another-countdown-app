@@ -1,0 +1,101 @@
+{
+  "_doc": "Pastel set captions per App Store locale: [headline, subline] for home, lock, list, style, shape. \\n forces a line break; otherwise compose_pastel.py balances the wrap.",
+  "en-US": [
+    ["Your big days,\non your Home Screen", "Widgets that count down for you"],
+    ["Watch it tick\non your Lock Screen", "Live on the day itself"],
+    ["All your big days\nin one place", "Count down, or count up"],
+    ["An emoji and a color\nfor every day", "Make every countdown yours"],
+    ["Hearts, flowers\n& more", "A shape for every emoji"]
+  ],
+  "en-CA": [
+    ["Your big days,\non your Home Screen", "Widgets that count down for you"],
+    ["Watch it tick\non your Lock Screen", "Live on the day itself"],
+    ["All your big days\nin one place", "Count down, or count up"],
+    ["An emoji and a colour\nfor every day", "Make every countdown yours"],
+    ["Hearts, flowers\n& more", "A shape for every emoji"]
+  ],
+  "en-GB": [
+    ["Your big days,\non your Home Screen", "Widgets that count down for you"],
+    ["Watch it tick\non your Lock Screen", "Live on the day itself"],
+    ["All your big days\nin one place", "Count down, or count up"],
+    ["An emoji and a colour\nfor every day", "Make every countdown yours"],
+    ["Hearts, flowers\n& more", "A shape for every emoji"]
+  ],
+  "da": [
+    ["Dine store dage på hjemmeskærmen", "Widgets, der tæller ned for dig"],
+    ["Se den tikke ned på låseskærmen", "Live på selve dagen"],
+    ["Alle dine store dage ét sted", "Tæl ned, eller tæl op"],
+    ["En emoji og en farve til hver dag", "Gør hver nedtælling til din egen"],
+    ["Hjerter, blomster og mere", "En form til hver emoji"]
+  ],
+  "sv": [
+    ["Dina stora dagar på hemskärmen", "Widgets som räknar ner åt dig"],
+    ["Se den ticka ner på låsskärmen", "Live på själva dagen"],
+    ["Alla dina stora dagar på ett ställe", "Räkna ner, eller räkna upp"],
+    ["En emoji och en färg för varje dag", "Gör varje nedräkning till din egen"],
+    ["Hjärtan, blommor och mer", "En form för varje emoji"]
+  ],
+  "no": [
+    ["De store dagene dine på Hjem-skjermen", "Widgeter som teller ned for deg"],
+    ["Se den telle ned på låseskjermen", "Live på selve dagen"],
+    ["Alle de store dagene dine på ett sted", "Tell ned, eller tell opp"],
+    ["En emoji og en farge til hver dag", "Gjør hver nedtelling til din egen"],
+    ["Hjerter, blomster og mer", "En form til hver emoji"]
+  ],
+  "fi": [
+    ["Tärkeät päiväsi kotinäytöllä", "Widgetit laskevat päiviä puolestasi"],
+    ["Seuraa aikaa lukitusnäytöllä", "Livenä itse päivänä"],
+    ["Kaikki tärkeät päiväsi yhdessä paikassa", "Laske alaspäin tai ylöspäin"],
+    ["Emoji ja väri jokaiselle päivälle", "Tee jokaisesta laskurista omasi"],
+    ["Sydämiä, kukkia ja muuta", "Muoto jokaiselle emojille"]
+  ],
+  "de-DE": [
+    ["Deine großen Tage auf dem Home-Bildschirm", "Widgets, die für dich runterzählen"],
+    ["Tick für Tick auf dem Sperrbildschirm", "Live am großen Tag"],
+    ["Alle deine großen Tage an einem Ort", "Zähl runter oder hoch"],
+    ["Ein Emoji und eine Farbe für jeden Tag", "Mach jeden Countdown zu deinem"],
+    ["Herzen, Blumen & mehr", "Eine Form für jedes Emoji"]
+  ],
+  "fr-FR": [
+    ["Vos grands jours sur l'écran d'accueil", "Des widgets qui comptent pour vous"],
+    ["Le compte à rebours sur l'écran verrouillé", "En direct le jour J"],
+    ["Tous vos grands jours au même endroit", "Comptez à rebours, ou depuis"],
+    ["Un emoji et une couleur pour chaque jour", "Chaque compte à rebours à votre image"],
+    ["Cœurs, fleurs et plus encore", "Une forme pour chaque emoji"]
+  ],
+  "fr-CA": [
+    ["Vos grands jours sur l'écran d'accueil", "Des widgets qui comptent pour vous"],
+    ["Le compte à rebours sur l'écran verrouillé", "En direct le jour J"],
+    ["Tous vos grands jours au même endroit", "Comptez à rebours, ou depuis"],
+    ["Un emoji et une couleur pour chaque jour", "Chaque compte à rebours à votre image"],
+    ["Cœurs, fleurs et plus encore", "Une forme pour chaque emoji"]
+  ],
+  "es-ES": [
+    ["Tus grandes días en la pantalla de inicio", "Widgets que cuentan por ti"],
+    ["Míralo avanzar en la pantalla bloqueada", "En directo el mismo día"],
+    ["Todos tus grandes días en un solo lugar", "Cuenta atrás o hacia delante"],
+    ["Un emoji y un color para cada día", "Haz tuya cada cuenta atrás"],
+    ["Corazones, flores y más", "Una forma para cada emoji"]
+  ],
+  "es-MX": [
+    ["Tus grandes días en la pantalla de inicio", "Widgets que cuentan por ti"],
+    ["Míralo avanzar en la pantalla bloqueada", "En vivo el mismo día"],
+    ["Todos tus grandes días en un solo lugar", "Cuenta regresiva o progresiva"],
+    ["Un emoji y un color para cada día", "Haz tuya cada cuenta regresiva"],
+    ["Corazones, flores y más", "Una forma para cada emoji"]
+  ],
+  "it": [
+    ["I tuoi giorni speciali nella schermata Home", "Widget che contano per te"],
+    ["Guardalo scorrere sulla schermata bloccata", "In diretta il giorno stesso"],
+    ["Tutti i tuoi giorni speciali in un posto", "Conta alla rovescia, o in avanti"],
+    ["Un'emoji e un colore per ogni giorno", "Rendi tuo ogni conto alla rovescia"],
+    ["Cuori, fiori e altro ancora", "Una forma per ogni emoji"]
+  ],
+  "pt-PT": [
+    ["Os teus grandes dias no ecrã principal", "Widgets que contam por ti"],
+    ["Vê o tempo a passar no ecrã bloqueado", "Em direto no próprio dia"],
+    ["Todos os teus grandes dias num só lugar", "Conta para trás, ou para a frente"],
+    ["Um emoji e uma cor para cada dia", "Torna cada contagem tua"],
+    ["Corações, flores e mais", "Uma forma para cada emoji"]
+  ]
+}
