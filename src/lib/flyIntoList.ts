@@ -1,5 +1,5 @@
-// Add-from-suggestion flight: a fixed clone of the suggestion card lifts off,
-// arcs into the new card's slot in the list and lands with an emoji burst.
+// Add-from-suggestion flight: a fixed clone of the suggestion card lifts toward
+// the user, flies to the new card's slot, settles down and pops an emoji burst.
 // A clone on <body> so no list ancestor with overflow:hidden can clip it.
 
 const reducedMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
@@ -13,16 +13,17 @@ export function startFlight(card: HTMLElement, emoji: string): (target: HTMLElem
   clone.querySelectorAll('button').forEach((b) => b.remove());
   Object.assign(clone.style, {
     position: 'fixed', left: `${from.left}px`, top: `${from.top}px`, width: `${from.width}px`, height: `${from.height}px`,
-    margin: '0', zIndex: '9999', pointerEvents: 'none', transformOrigin: 'top left', willChange: 'transform',
+    margin: '0', zIndex: '9999', pointerEvents: 'none', transformOrigin: 'center', willChange: 'transform',
   });
   document.body.appendChild(clone);
   card.style.visibility = 'hidden';
 
-  // Lift right away so the tap answers before the save finishes.
+  // Lift: the card comes toward the user (bigger, deeper shadow) before it travels.
+  const LIFTED = 'scale(1.07)';
+  const LIFT_SHADOW = '0 24px 48px -12px rgba(0,0,0,0.45)';
   const lift = clone.animate(
-    [{ transform: 'none', boxShadow: '0 0 0 rgba(0,0,0,0)' },
-     { transform: 'scale(1.04) rotate(-1.5deg)', boxShadow: '0 18px 40px -12px rgba(0,0,0,0.35)' }],
-    { duration: 180, easing: 'cubic-bezier(0.23, 1, 0.32, 1)', fill: 'forwards' },
+    [{ transform: 'none', boxShadow: '0 0 0 rgba(0,0,0,0)' }, { transform: LIFTED, boxShadow: LIFT_SHADOW }],
+    { duration: 220, easing: 'cubic-bezier(0.23, 1, 0.32, 1)', fill: 'forwards' },
   );
 
   return (target) => {
@@ -34,27 +35,25 @@ export function startFlight(card: HTMLElement, emoji: string): (target: HTMLElem
     const to = target.getBoundingClientRect();
     const dx = to.left - from.left;
     const dy = to.top - from.top;
-    const sx = to.width / from.width;
-    const sy = to.height / from.height;
-    const arc = -Math.min(120, 40 + Math.abs(dy) * 0.25); // higher arc for longer trips
     target.style.visibility = 'hidden';
-    lift.cancel();
 
-    const flight = clone.animate(
-      [
-        { offset: 0, transform: 'scale(1.04) rotate(-1.5deg)', boxShadow: '0 18px 40px -12px rgba(0,0,0,0.35)' },
-        { offset: 0.5, transform: `translate(${dx * 0.5}px, ${dy * 0.5 + arc}px) scale(${1.08 * sx}, ${1.08 * sy}) rotate(2deg)`, boxShadow: '0 28px 50px -14px rgba(0,0,0,0.35)' },
-        { offset: 0.82, transform: `translate(${dx}px, ${dy + 6}px) scale(${0.98 * sx}, ${0.98 * sy})`, boxShadow: '0 6px 14px -8px rgba(0,0,0,0.25)' },
-        { offset: 1, transform: `translate(${dx}px, ${dy}px) scale(${sx}, ${sy})`, boxShadow: '0 0 0 rgba(0,0,0,0)' },
-      ],
-      { duration: 820, easing: 'cubic-bezier(0.45, 0, 0.2, 1)', fill: 'forwards' },
-    );
-    flight.onfinish = () => {
-      target.style.visibility = '';
-      clone.remove();
-      target.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.035)' }, { transform: 'scale(1)' }], { duration: 320, easing: 'ease-out' });
-      burst(to, emoji);
-    };
+    // Wait out the lift, then travel while still lifted and settle down into the slot.
+    // Uniform scale only: no rotation or squash, so it never reads as flipping.
+    lift.finished.then(() => {
+      const flight = clone.animate(
+        [
+          { offset: 0, transform: LIFTED, boxShadow: LIFT_SHADOW },
+          { offset: 0.7, transform: `translate(${dx}px, ${dy}px) ${LIFTED}`, boxShadow: LIFT_SHADOW, easing: 'cubic-bezier(0.23, 1, 0.32, 1)' },
+          { offset: 1, transform: `translate(${dx}px, ${dy}px)`, boxShadow: '0 0 0 rgba(0,0,0,0)' },
+        ],
+        { duration: 760, easing: 'cubic-bezier(0.65, 0, 0.35, 1)', fill: 'forwards' },
+      );
+      flight.onfinish = () => {
+        target.style.visibility = '';
+        clone.remove();
+        burst(to, emoji);
+      };
+    });
   };
 }
 
