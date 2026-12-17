@@ -112,7 +112,8 @@ jobs:
             -authenticationKeyIssuerID "$ASC_ISSUER_ID" \
             2>&1 | tee "$RUNNER_TEMP/export.log"
           grep -i "delivery uuid" "$RUNNER_TEMP/export.log" || true
-          grep -q "UPLOAD SUCCEEDED" "$RUNNER_TEMP/export.log" || { echo "::error::No UPLOAD SUCCEEDED in export log"; exit 1; }
+          # Xcode 26.6 logs "Upload succeeded." (older Xcodes: "** UPLOAD SUCCEEDED **").
+          grep -qi "upload succeeded" "$RUNNER_TEMP/export.log" || { echo "::error::No 'Upload succeeded' in export log"; exit 1; }
           echo "Uploaded ${{ inputs.version }} (${{ inputs.build }}). Processing in App Store Connect takes 5-30 min." >> "$GITHUB_STEP_SUMMARY"
 
       - name: Remove key
