@@ -1612,6 +1612,7 @@ export default function Index() {
       targetDate: s.date.toISOString(),
       emoji: s.emoji,
       isRecurring: s.isRecurring,
+      hasTime: s.hasTime,
     });
     setEditingEvent(null);
     setIsModalOpen(true);
@@ -2328,6 +2329,7 @@ export default function Index() {
         initialEmojiShape={editingEvent?.emojiShape}
         initialInvertTimeFormat={editingEvent?.invertTimeFormat}
         initialIsRecurring={editingEvent?.isRecurring ?? importPrefillData?.isRecurring}
+        initialHasTime={!editingEvent && !!importPrefillData?.hasTime}
         initialIsImported={editingEvent?.isImported}
         initialImportedFrom={editingEvent?.importedFrom}
         isEditing={!!editingEvent}

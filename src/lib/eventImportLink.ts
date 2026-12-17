@@ -9,6 +9,7 @@ export interface EventImportPayload {
   emoji: string;
   emojiColor?: string;
   isRecurring: boolean;
+  hasTime?: boolean;
   v?: number; // version
 }
 

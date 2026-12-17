@@ -47,6 +47,15 @@ describe('pickHolidaySuggestions', () => {
     expect(s[0].isRecurring).toBe(true);
   });
 
+  it('carries the moment each holiday starts', () => {
+    const time = (c: string, now: string) => pickHolidaySuggestions(c, [], [], at(now)).map((x) => [x.key, x.hasTime, x.date.getHours(), x.date.getMinutes()]);
+    expect(time('DK', '2026-12-17')).toEqual([['christmasEve', true, 18, 0], ['newYear', true, 0, 0]]);
+    expect(time('US', '2026-12-17')).toEqual([['christmasDay', true, 7, 0], ['newYear', true, 0, 0]]);
+    expect(ymd(pickHolidaySuggestions('US', [], [], at('2026-12-17'))[1].date)).toBe('2027-01-01');
+    // All-day holidays keep the editor's 08:00 default and no time.
+    expect(time('DK', '2027-01-02')[0]).toEqual(['easter', false, 8, 0]);
+  });
+
   it('skips holidays more than 150 days away', () => {
     // 2027-03-28 Easter is 150 days after 2026-10-29 and 151 after 2026-10-28.
     expect(keys(pickHolidaySuggestions('GB', [], ['GB:christmasDay:2026', 'GB:newYear:2027'], at('2026-10-29')))).toEqual(['easter']);

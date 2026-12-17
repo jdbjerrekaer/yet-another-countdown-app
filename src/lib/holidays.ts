@@ -14,26 +14,33 @@ interface HolidayDef {
   key: string;
   emoji: string;
   rule: Rule;
+  /** The moment it starts, local [hour, minute]; omitted = all-day. */
+  time?: [number, number];
 }
 
-const h = (key: string, emoji: string, rule: Rule): HolidayDef => ({ key, emoji, rule });
+const h = (key: string, emoji: string, rule: Rule, time?: [number, number]): HolidayDef => ({ key, emoji, rule, time });
 
-const NEW_YEAR = h('newYear', '🎆', { fixed: [1, 1] });
+// Midnight: the countdown everyone actually watches.
+const NEW_YEAR = h('newYear', '🎆', { fixed: [1, 1] }, [0, 0]);
 const EASTER = h('easter', '🐣', { easter: 0 });
 const ASCENSION = h('ascension', '☁️', { easter: 39 });
 const LABOUR_DAY = h('labourDay', '🛠️', { fixed: [5, 1] });
-const CHRISTMAS_EVE = h('christmasEve', '🎄', { fixed: [12, 24] });
-const CHRISTMAS_DAY = h('christmasDay', '🎁', { fixed: [12, 25] });
+// When Christmas Eve "starts" differs per country: Finland's Christmas peace is
+// declared at noon, Sweden gathers for Kalle Anka at 15:00, Norway rings it in
+// with church bells at 17:00, Denmark and Germany sit down in the evening.
+const christmasEve = (hour: number) => h('christmasEve', '🎄', { fixed: [12, 24] }, [hour, 0]);
+// Christmas morning: presents under the tree.
+const CHRISTMAS_DAY = h('christmasDay', '🎁', { fixed: [12, 25] }, [7, 0]);
 const EPIPHANY = h('epiphany', '👑', { fixed: [1, 6] });
 // Midsommarafton / juhannusaatto: the Friday between 19 and 25 June.
 const MIDSUMMER_EVE = h('midsummerEve', '🌸', { onOrAfter: [6, 19, 5] });
 
 export const HOLIDAYS: Record<string, HolidayDef[]> = {
-  DK: [NEW_YEAR, EASTER, ASCENSION, CHRISTMAS_EVE],
-  SE: [NEW_YEAR, EASTER, LABOUR_DAY, ASCENSION, h('nationalDay', '🇸🇪', { fixed: [6, 6] }), MIDSUMMER_EVE, CHRISTMAS_EVE],
-  NO: [NEW_YEAR, EASTER, LABOUR_DAY, ASCENSION, h('constitutionDay', '🇳🇴', { fixed: [5, 17] }), CHRISTMAS_EVE],
-  FI: [NEW_YEAR, EASTER, LABOUR_DAY, ASCENSION, MIDSUMMER_EVE, h('independenceDay', '🇫🇮', { fixed: [12, 6] }), CHRISTMAS_EVE],
-  DE: [NEW_YEAR, EASTER, LABOUR_DAY, ASCENSION, h('germanUnityDay', '🇩🇪', { fixed: [10, 3] }), CHRISTMAS_EVE],
+  DK: [NEW_YEAR, EASTER, ASCENSION, christmasEve(18)],
+  SE: [NEW_YEAR, EASTER, LABOUR_DAY, ASCENSION, h('nationalDay', '🇸🇪', { fixed: [6, 6] }), MIDSUMMER_EVE, christmasEve(15)],
+  NO: [NEW_YEAR, EASTER, LABOUR_DAY, ASCENSION, h('constitutionDay', '🇳🇴', { fixed: [5, 17] }), christmasEve(17)],
+  FI: [NEW_YEAR, EASTER, LABOUR_DAY, ASCENSION, MIDSUMMER_EVE, h('independenceDay', '🇫🇮', { fixed: [12, 6] }), christmasEve(12)],
+  DE: [NEW_YEAR, EASTER, LABOUR_DAY, ASCENSION, h('germanUnityDay', '🇩🇪', { fixed: [10, 3] }), christmasEve(18)],
   FR: [NEW_YEAR, EASTER, LABOUR_DAY, ASCENSION, h('bastilleDay', '🇫🇷', { fixed: [7, 14] }), CHRISTMAS_DAY],
   ES: [NEW_YEAR, EPIPHANY, EASTER, LABOUR_DAY, h('nationalDay', '🇪🇸', { fixed: [10, 12] }), CHRISTMAS_DAY],
   IT: [NEW_YEAR, EPIPHANY, EASTER, LABOUR_DAY, h('republicDay', '🇮🇹', { fixed: [6, 2] }), h('ferragosto', '☀️', { fixed: [8, 15] }), CHRISTMAS_DAY],
@@ -113,7 +120,8 @@ export interface HolidaySuggestion {
   id: string;
   key: string;
   emoji: string;
-  date: Date; // local 08:00, the editor's all-day default
+  date: Date; // the holiday's start time, or local 08:00 (the editor's all-day default)
+  hasTime: boolean;
   /** Fixed-date holidays repeat yearly; movable ones (Easter etc.) do not. */
   isRecurring: boolean;
 }
@@ -155,8 +163,8 @@ export function pickHolidaySuggestions(
       if (days < 1 || days > SUGGESTION_WINDOW_DAYS) continue;
       const id = `${country}:${def.key}:${year}`;
       if (dismissed.includes(id) || isCovered(events, date)) continue;
-      date.setHours(8, 0, 0, 0);
-      out.push({ id, key: def.key, emoji: def.emoji, date, isRecurring: 'fixed' in def.rule });
+      date.setHours(def.time?.[0] ?? 8, def.time?.[1] ?? 0, 0, 0);
+      out.push({ id, key: def.key, emoji: def.emoji, date, hasTime: !!def.time, isRecurring: 'fixed' in def.rule });
       break;
     }
   }

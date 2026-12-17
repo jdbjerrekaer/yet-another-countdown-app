@@ -33,7 +33,7 @@ export function HolidaySuggestions({ suggestions, onAdd, onDismiss }: Props) {
               <EmojiContainer emoji={s.emoji} size={48} radius={12} emojiClassName="text-2xl" />
               <div className="flex-1 min-w-0">
                 <h3 className="font-semibold text-foreground truncate">{title}</h3>
-                <RelativePhrase className="text-sm text-muted-foreground" target={s.date} includeTime={false} legacy={legacy} />
+                <RelativePhrase className="text-sm text-muted-foreground" target={s.date} includeTime={s.hasTime} legacy={legacy} />
               </div>
               <button
                 onClick={() => onAdd(s)}

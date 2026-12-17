@@ -106,6 +106,8 @@ interface DatePickerModalProps {
   initialEmojiShape?: string;
   initialInvertTimeFormat?: boolean;
   initialIsRecurring?: boolean;
+  /** New event whose prefilled date carries a real time (e.g. New Year at midnight). */
+  initialHasTime?: boolean;
   initialIsImported?: boolean;
   initialImportedFrom?: string;
   isEditing?: boolean;
@@ -129,6 +131,7 @@ export const DatePickerModal = forwardRef<DatePickerModalRef, DatePickerModalPro
   initialEmojiShape,
   initialInvertTimeFormat = false,
   initialIsRecurring = false,
+  initialHasTime = false,
   initialIsImported = false,
   initialImportedFrom,
   isEditing = false,
@@ -242,8 +245,8 @@ export const DatePickerModal = forwardRef<DatePickerModalRef, DatePickerModalPro
       setTitle(initialTitle || '');
       // Normalize initial date - ensure it's always valid
       const normalizedDate = normalizeDate(initialDate, isEditing);
-      // For new events, ensure time is 8am
-      if (!isEditing) {
+      // For new events, ensure time is 8am unless the prefill set a real time
+      if (!isEditing && !initialHasTime) {
         normalizedDate.setHours(8, 0, 0, 0);
       }
       setDate(normalizedDate);
@@ -262,7 +265,7 @@ export const DatePickerModal = forwardRef<DatePickerModalRef, DatePickerModalPro
       setIsRecurring(initialIsRecurring ?? false);
       // Detect specific time: editing with non-default (non-8am) time
       const initTime = initialDate ?? normalizedDate;
-      setHasSpecificTime(isEditing && (initTime.getHours() !== 8 || initTime.getMinutes() !== 0));
+      setHasSpecificTime(isEditing ? (initTime.getHours() !== 8 || initTime.getMinutes() !== 0) : !!initialHasTime);
       // Reset manual change flag when modal opens
       colorManuallyChangedRef.current = false;
       // Increment key to force ColorWheelPicker remount with correct initial value
@@ -322,7 +325,7 @@ export const DatePickerModal = forwardRef<DatePickerModalRef, DatePickerModalPro
       setShowCustomEmojiInput(false);
     }
     prevIsOpenRef.current = isOpen;
-  }, [isOpen, initialTitle, initialDate, initialEmoji, initialEmojiColor, initialIsRecurring, isEditing]);
+  }, [isOpen, initialTitle, initialDate, initialEmoji, initialEmojiColor, initialIsRecurring, initialHasTime, isEditing]);
 
   const handleClose = () => {
     trigger('light');
