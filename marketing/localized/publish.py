@@ -20,24 +20,24 @@ import requests
 from asc import APP_ID, call, get
 
 HERE = Path(__file__).parent
-VERSION = "2026.10.5"
+VERSION = "2026.12.16"
 NAME = "Yet Another Countdown"
 PRIVACY = "https://jdbjerrekaer.github.io/yet-another-countdown-app/privacy"
 SUPPORT = "https://jdbjerrekaer.github.io/yet-another-countdown-app/support"
-EN_NEW = "Widgets now show the same number of days as the list for countdowns without a set time."
+EN_NEW = "Redesigned widgets: a bigger number, your emoji up front and a clearer look in every size."
+FR_NEW = "Widgets repensés : un chiffre plus grand, votre emoji à l'honneur et un look plus clair dans toutes les tailles."
+ES_NEW = "Widgets rediseñados: un número más grande, tu emoji en primer plano y un aspecto más claro en todos los tamaños."
 WHATS_NEW = {
     "en-US": EN_NEW, "en-CA": EN_NEW, "en-GB": EN_NEW,
-    "da": "Widgets viser nu samme antal dage som listen for nedtællinger uden et bestemt tidspunkt.",
-    "sv": "Widgets visar nu samma antal dagar som listan för nedräkningar utan en angiven tid.",
-    "no": "Widgets viser nå samme antall dager som listen for nedtellinger uten et bestemt klokkeslett.",
-    "fi": "Widgetit näyttävät nyt saman määrän päiviä kuin lista laskureissa, joille ei ole asetettu kellonaikaa.",
-    "de-DE": "Widgets zeigen jetzt bei Countdowns ohne Uhrzeit dieselbe Anzahl Tage wie die Liste.",
-    "fr-FR": "Les widgets affichent désormais le même nombre de jours que la liste pour les comptes à rebours sans heure précise.",
-    "fr-CA": "Les widgets affichent désormais le même nombre de jours que la liste pour les comptes à rebours sans heure précise.",
-    "es-ES": "Los widgets ahora muestran los mismos días que la lista en las cuentas atrás sin hora.",
-    "es-MX": "Los widgets ahora muestran los mismos días que la lista en las cuentas regresivas sin hora.",
-    "it": "I widget ora mostrano lo stesso numero di giorni dell'elenco per i conti alla rovescia senza orario.",
-    "pt-PT": "Os widgets mostram agora o mesmo número de dias que a lista nas contagens sem hora definida.",
+    "da": "Nyt widgetdesign: et større tal, din emoji i front og et tydeligere look i alle størrelser.",
+    "sv": "Ny widgetdesign: en större siffra, din emoji i fokus och en tydligare look i alla storlekar.",
+    "no": "Nytt widgetdesign: et større tall, emojien din i front og et tydeligere uttrykk i alle størrelser.",
+    "fi": "Uudistetut widgetit: isompi numero, emojisi etualalla ja selkeämpi ilme kaikissa kooissa.",
+    "de-DE": "Neu gestaltete Widgets: eine größere Zahl, dein Emoji im Mittelpunkt und ein klareres Design in jeder Größe.",
+    "fr-FR": FR_NEW, "fr-CA": FR_NEW,
+    "es-ES": ES_NEW, "es-MX": ES_NEW,
+    "it": "Widget ridisegnati: un numero più grande, la tua emoji in primo piano e un look più chiaro in ogni dimensione.",
+    "pt-PT": "Widgets redesenhados: um número maior, o teu emoji em destaque e um visual mais claro em todos os tamanhos.",
 }
 META = json.loads((HERE / "metadata.json").read_text())
 EDITABLE = {"PREPARE_FOR_SUBMISSION", "DEVELOPER_REJECTED", "REJECTED", "METADATA_REJECTED"}
