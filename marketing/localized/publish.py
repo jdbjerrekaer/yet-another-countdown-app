@@ -27,7 +27,7 @@ SUPPORT = "https://jdbjerrekaer.github.io/yet-another-countdown-app/support"
 EN_NEW = "Redesigned widgets: a bigger number, your emoji up front and a clearer look in every size."
 FR_NEW = "Widgets repensés : un chiffre plus grand, votre emoji à l'honneur et un look plus clair dans toutes les tailles."
 ES_NEW = "Widgets rediseñados: un número más grande, tu emoji en primer plano y un aspecto más claro en todos los tamaños."
-WHATS_NEW = {
+WIDGETS_NEW = {
     "en-US": EN_NEW, "en-CA": EN_NEW, "en-GB": EN_NEW,
     "da": "Nyt widgetdesign: et større tal, din emoji i front og et tydeligere look i alle størrelser.",
     "sv": "Ny widgetdesign: en större siffra, din emoji i fokus och en tydligare look i alla storlekar.",
@@ -39,6 +39,21 @@ WHATS_NEW = {
     "it": "Widget ridisegnati: un numero più grande, la tua emoji in primo piano e un look più chiaro in ogni dimensione.",
     "pt-PT": "Widgets redesenhados: um número maior, o teu emoji em destaque e um visual mais claro em todos os tamanhos.",
 }
+HOLIDAY_NEW = {
+    "en-US": "New: holiday suggestions. The app suggests countdowns to upcoming public holidays in your country, like Christmas and New Year.",
+    "da": "Nyt: forslag til helligdage. Appen foreslår nedtællinger til kommende helligdage i dit land, som jul og nytår.",
+    "sv": "Nytt: förslag på helgdagar. Appen föreslår nedräkningar till kommande helgdagar i ditt land, som jul och nyår.",
+    "no": "Nytt: forslag til helligdager. Appen foreslår nedtellinger til kommende helligdager i landet ditt, som jul og nyttår.",
+    "fi": "Uutta: pyhäpäiväehdotukset. Sovellus ehdottaa laskureita maasi tuleviin pyhäpäiviin, kuten jouluun ja uuteenvuoteen.",
+    "de-DE": "Neu: Feiertagsvorschläge. Die App schlägt Countdowns zu kommenden Feiertagen in deinem Land vor, etwa Weihnachten und Neujahr.",
+    "fr-FR": "Nouveau : suggestions de jours fériés. L'app propose des comptes à rebours vers les prochains jours fériés de votre pays, comme Noël et le Nouvel An.",
+    "es-ES": "Novedad: sugerencias de festivos. La app sugiere cuentas atrás para los próximos festivos de tu país, como Navidad y Año Nuevo.",
+    "es-MX": "Novedad: sugerencias de días festivos. La app sugiere cuentas regresivas para los próximos días festivos de tu país, como Navidad y Año Nuevo.",
+    "it": "Novità: suggerimenti per le festività. L'app propone conti alla rovescia per le prossime festività del tuo paese, come Natale e Capodanno.",
+    "pt-PT": "Novidade: sugestões de feriados. A app sugere contagens decrescentes para os próximos feriados do teu país, como o Natal e o Ano Novo.",
+}
+HOLIDAY_NEW.update({"en-CA": HOLIDAY_NEW["en-US"], "en-GB": HOLIDAY_NEW["en-US"], "fr-CA": HOLIDAY_NEW["fr-FR"]})
+WHATS_NEW = {k: HOLIDAY_NEW[k] + "\n" + WIDGETS_NEW[k] for k in WIDGETS_NEW}
 META = json.loads((HERE / "metadata.json").read_text())
 EDITABLE = {"PREPARE_FOR_SUBMISSION", "DEVELOPER_REJECTED", "REJECTED", "METADATA_REJECTED"}
 
