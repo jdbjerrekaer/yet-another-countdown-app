@@ -11,7 +11,7 @@ interface Props {
   onDismiss: (suggestion: HolidaySuggestion) => void;
 }
 
-/** Offered, never auto-created: Add opens the editor prefilled, X hides it for this year. */
+/** Holidays and milestone birthdays. Offered, never auto-created: Add opens the editor prefilled, X hides it for this year. */
 export function HolidaySuggestions({ suggestions, onAdd, onDismiss }: Props) {
   const { t } = useTranslation();
   const legacy = useLegacyTimeFormat();
@@ -24,7 +24,7 @@ export function HolidaySuggestions({ suggestions, onAdd, onDismiss }: Props) {
       </h2>
       <div className="space-y-2">
         {suggestions.map((s) => {
-          const title = t(`holidays.names.${s.key}`);
+          const title = s.label ?? t(`holidays.names.${s.key}`);
           return (
             <div
               key={s.id}
@@ -33,7 +33,10 @@ export function HolidaySuggestions({ suggestions, onAdd, onDismiss }: Props) {
               <EmojiContainer emoji={s.emoji} size={48} radius={12} emojiClassName="text-2xl" />
               <div className="flex-1 min-w-0">
                 <h3 className="font-semibold text-foreground truncate">{title}</h3>
-                <RelativePhrase className="text-sm text-muted-foreground" target={s.date} includeTime={s.hasTime} legacy={legacy} />
+                <div className="flex items-center gap-1 min-w-0 text-sm text-muted-foreground">
+                  {s.age && <span className="flex-shrink-0">{t('holidays.turns', { age: s.age })} ·</span>}
+                  <RelativePhrase className="text-sm text-muted-foreground" target={s.date} includeTime={s.hasTime} legacy={legacy} />
+                </div>
               </div>
               <button
                 onClick={() => onAdd(s)}

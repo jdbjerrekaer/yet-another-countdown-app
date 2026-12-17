@@ -329,10 +329,11 @@
     "yearsToday": "hoy hace {{count}} años"
   },
   "holidays": {
-    "sectionTitle": "Festivos próximos",
+    "sectionTitle": "Cuentas atrás sugeridas",
     "add": "Añadir",
     "addAria": "Añadir cuenta atrás para {{name}}",
     "dismissAria": "Ocultar {{name}}",
+    "turns": "Cumple {{age}}",
     "names": {
       "newYear": "Año Nuevo",
       "easter": "Pascua",

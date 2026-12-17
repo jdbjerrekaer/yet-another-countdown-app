@@ -8,6 +8,7 @@ import CalendarPlugin, { CalendarEvent } from '@/plugins/CalendarPlugin';
 import { fetchAndParseICS, filterYearlyRecurringEvents, ICSEvent } from './icsParser';
 import { CountdownEvent } from '@/types/countdown';
 import { getEmojiSuggestions } from './emojiSuggestions';
+import type { CalendarBirthday } from './holidays';
 
 /**
  * Unified calendar event format used across the app
@@ -118,6 +119,30 @@ export async function fetchNativeCalendarEvents(): Promise<ImportableEventsResul
   } catch (error) {
     const errorMessage = error instanceof Error ? error.message : 'Unknown error';
     return { events: [], error: `Failed to fetch calendar events: ${errorMessage}` };
+  }
+}
+
+/**
+ * Upcoming birthdays with a known age, for countdown suggestions. Never asks for
+ * calendar access: with no access it returns nothing. Birthdays without a birth
+ * year carry no age in their title and are left out.
+ */
+export async function fetchUpcomingBirthdays(days: number): Promise<CalendarBirthday[]> {
+  if (!(await checkCalendarPermission())) return [];
+  const startDate = new Date();
+  const endDate = new Date();
+  endDate.setDate(endDate.getDate() + days + 1);
+  try {
+    const { events } = await CalendarPlugin.getRecurringEvents({
+      startDate: startDate.toISOString(),
+      endDate: endDate.toISOString(),
+    });
+    return events.flatMap((e) => {
+      const age = e.isBirthday ? extractAgeFromTitle(e.title) : null;
+      return age ? [{ name: normalizeEventTitle(e.title), date: new Date(e.startDate), age }] : [];
+    });
+  } catch {
+    return [];
   }
 }
 

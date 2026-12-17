@@ -329,10 +329,11 @@
     "yearsToday": "{{count}} ans aujourd'hui"
   },
   "holidays": {
-    "sectionTitle": "Jours fériés à venir",
+    "sectionTitle": "Comptes à rebours suggérés",
     "add": "Ajouter",
     "addAria": "Ajouter un compte à rebours pour {{name}}",
     "dismissAria": "Masquer {{name}}",
+    "turns": "Aura {{age}} ans",
     "names": {
       "newYear": "Nouvel An",
       "easter": "Pâques",

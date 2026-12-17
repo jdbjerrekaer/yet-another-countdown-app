@@ -369,10 +369,11 @@
     "yearsToday": "{{count}} лет сегодня"
   },
   "holidays": {
-    "sectionTitle": "Скоро праздники",
+    "sectionTitle": "Предлагаемые отсчёты",
     "add": "Добавить",
     "addAria": "Добавить отсчёт: {{name}}",
     "dismissAria": "Скрыть {{name}}",
+    "turns": "Исполняется {{age}}",
     "names": {
       "newYear": "Новый год",
       "easter": "Пасха",

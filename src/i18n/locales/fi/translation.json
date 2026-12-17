@@ -329,10 +329,11 @@
     "yearsToday": "{{count}} vuotta tänään"
   },
   "holidays": {
-    "sectionTitle": "Tulevat juhlapyhät",
+    "sectionTitle": "Laskuriehdotukset",
     "add": "Lisää",
     "addAria": "Lisää laskuri: {{name}}",
     "dismissAria": "Piilota {{name}}",
+    "turns": "Täyttää {{age}}",
     "names": {
       "newYear": "Uusivuosi",
       "easter": "Pääsiäinen",

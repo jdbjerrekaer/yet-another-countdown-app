@@ -116,9 +116,14 @@ export function holidayDate(rule: Rule, year: number): Date {
 }
 
 export interface HolidaySuggestion {
-  /** `${country}:${key}:${year}`; dismissals are stored by this, so a dismissed holiday stays gone for that year only. */
+  /** `${country}:${key}:${year}` or `birthday:${name}:${year}`; dismissals are stored by this, so a dismissed one stays gone for that year only. */
   id: string;
+  /** i18n key under holidays.names; empty for birthdays, which carry `label`. */
   key: string;
+  /** Birthdays: the calendar's title without the age, e.g. "Kate Bell's Birthday". */
+  label?: string;
+  /** Birthdays: the age they turn. */
+  age?: number;
   emoji: string;
   date: Date; // the holiday's start time, or local 08:00 (the editor's all-day default)
   hasTime: boolean;
@@ -128,6 +133,16 @@ export interface HolidaySuggestion {
 
 export const SUGGESTION_WINDOW_DAYS = 150;
 export const MAX_SUGGESTIONS = 2;
+
+/** A birthday from the user's calendar, as the Birthdays calendar reports it. */
+export interface CalendarBirthday {
+  name: string; // title with the age removed
+  date: Date; // the upcoming occurrence
+  age: number; // the age turned on that date
+}
+
+/** Every birthday under 21, then every fifth (25, 30, ...), then every one past 70. */
+export const isMilestoneAge = (age: number) => age >= 1 && (age < 21 || age % 5 === 0 || age > 70);
 
 const dayNumber = (d: Date) => Math.round(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86_400_000);
 
@@ -141,9 +156,9 @@ function isCovered(events: CountdownEvent[], date: Date): boolean {
 }
 
 /**
- * The nearest upcoming holidays (at most MAX_SUGGESTIONS, at most
- * SUGGESTION_WINDOW_DAYS away) that the user has neither a countdown for nor
- * dismissed. Re-run on every open: when a sooner holiday qualifies it pushes out
+ * The nearest upcoming holidays and milestone birthdays (at most
+ * MAX_SUGGESTIONS together, at most SUGGESTION_WINDOW_DAYS away) that the user
+ * has neither a countdown for nor dismissed. Re-run on every open: when a sooner holiday qualifies it pushes out
  * the furthest one, so the shown ones are always the nearest.
  */
 export function pickHolidaySuggestions(
@@ -151,11 +166,19 @@ export function pickHolidaySuggestions(
   events: CountdownEvent[],
   dismissed: readonly string[],
   now: Date = new Date(),
+  birthdays: readonly CalendarBirthday[] = [],
 ): HolidaySuggestion[] {
-  if (!country || !HOLIDAYS[country]) return [];
   const today = dayNumber(now);
   const out: HolidaySuggestion[] = [];
-  for (const def of HOLIDAYS[country]) {
+  for (const b of birthdays) {
+    const date = new Date(b.date.getFullYear(), b.date.getMonth(), b.date.getDate(), 8);
+    const days = dayNumber(date) - today;
+    const id = `birthday:${b.name}:${date.getFullYear()}`;
+    if (!isMilestoneAge(b.age) || days < 1 || days > SUGGESTION_WINDOW_DAYS) continue;
+    if (dismissed.includes(id) || isCovered(events, date)) continue;
+    out.push({ id, key: '', label: b.name, age: b.age, emoji: '🎂', date, hasTime: false, isRecurring: true });
+  }
+  for (const def of (country && HOLIDAYS[country]) || []) {
     for (const year of [now.getFullYear(), now.getFullYear() + 1]) {
       const date = holidayDate(def.rule, year);
       const days = dayNumber(date) - today;
@@ -170,3 +193,7 @@ export function pickHolidaySuggestions(
   }
   return out.sort((a, b) => a.date.getTime() - b.date.getTime()).slice(0, MAX_SUGGESTIONS);
 }
+
+/** Show suggestions on every SUGGEST_EVERY_N_OPENS-th app open, starting with the first. */
+export const SUGGEST_EVERY_N_OPENS = 3;
+export const shouldSuggestOnOpen = (openCount: number) => (openCount - 1) % SUGGEST_EVERY_N_OPENS === 0;

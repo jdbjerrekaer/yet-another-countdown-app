@@ -329,10 +329,11 @@
     "yearsToday": "{{count}} years today"
   },
   "holidays": {
-    "sectionTitle": "Holidays coming up",
+    "sectionTitle": "Suggested countdowns",
     "add": "Add",
     "addAria": "Add {{name}} countdown",
     "dismissAria": "Hide {{name}}",
+    "turns": "Turns {{age}}",
     "names": {
       "newYear": "New Year",
       "easter": "Easter",

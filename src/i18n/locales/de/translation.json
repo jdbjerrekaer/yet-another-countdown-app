@@ -329,10 +329,11 @@
     "yearsToday": "heute vor {{count}} Jahren"
   },
   "holidays": {
-    "sectionTitle": "Feiertage in Sicht",
+    "sectionTitle": "Countdown-Vorschläge",
     "add": "Hinzufügen",
     "addAria": "Countdown für {{name}} hinzufügen",
     "dismissAria": "{{name}} ausblenden",
+    "turns": "Wird {{age}}",
     "names": {
       "newYear": "Neujahr",
       "easter": "Ostern",

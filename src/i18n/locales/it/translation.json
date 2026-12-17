@@ -329,10 +329,11 @@
     "yearsToday": "{{count}} anni oggi"
   },
   "holidays": {
-    "sectionTitle": "Festività in arrivo",
+    "sectionTitle": "Conti alla rovescia suggeriti",
     "add": "Aggiungi",
     "addAria": "Aggiungi conto alla rovescia per {{name}}",
     "dismissAria": "Nascondi {{name}}",
+    "turns": "Compie {{age}} anni",
     "names": {
       "newYear": "Capodanno",
       "easter": "Pasqua",

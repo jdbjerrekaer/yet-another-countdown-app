@@ -329,10 +329,11 @@
     "yearsToday": "{{count}} anos hoje"
   },
   "holidays": {
-    "sectionTitle": "Feriados a chegar",
+    "sectionTitle": "Contagens sugeridas",
     "add": "Adicionar",
     "addAria": "Adicionar contagem para {{name}}",
     "dismissAria": "Ocultar {{name}}",
+    "turns": "Faz {{age}} anos",
     "names": {
       "newYear": "Ano Novo",
       "easter": "Páscoa",

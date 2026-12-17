@@ -59,7 +59,9 @@ import { createCountdownEvent, hasEventChanged, removeCountdownEvent, updateCoun
 import { syncLiveActivities } from '@/lib/liveActivities';
 import BuildInfo from '@/plugins/BuildInfoPlugin';
 import { HolidaySuggestions } from '@/components/HolidaySuggestions';
-import { HolidaySuggestion, pickHolidaySuggestions, resolveHolidayCountry } from '@/lib/holidays';
+import { CalendarBirthday, HolidaySuggestion, pickHolidaySuggestions, resolveHolidayCountry, shouldSuggestOnOpen, SUGGESTION_WINDOW_DAYS } from '@/lib/holidays';
+import { fetchUpcomingBirthdays } from '@/lib/calendarImport';
+import { Preferences } from '@capacitor/preferences';
 
 const WIDGET_SIZES: { id: WidgetSize; labelKey: string }[] = [
   { id: 'small', labelKey: 'widget.sizes.small' },
@@ -307,6 +309,9 @@ export default function Index() {
     try { return JSON.parse(localStorage.getItem('holidaySuggestionsDismissed') || '[]'); } catch { return []; }
   });
   const pendingHolidayRef = useRef<string | null>(null);
+  // Decided once per app open (launch or return from background).
+  const [suggestionsVisible, setSuggestionsVisible] = useState(false);
+  const [calendarBirthdays, setCalendarBirthdays] = useState<CalendarBirthday[]>([]);
   const [canSaveForm, setCanSaveForm] = useState(false);
   const [canImportCalendar, setCanImportCalendar] = useState(false);
   const datePickerModalRef = useRef<DatePickerModalRef>(null);
@@ -1592,7 +1597,27 @@ export default function Index() {
       .catch(() => setHolidayCountry(resolveHolidayCountry(deviceRegion())));
   }, [isNative]);
 
-  const holidaySuggestions = pickHolidaySuggestions(holidayCountry, events, dismissedHolidays);
+  // Not on every open: only every few opens, and never when the user turned
+  // "Countdown suggestions" off in the iOS Settings app.
+  useEffect(() => {
+    const onOpen = async () => {
+      const { value } = await Preferences.get({ key: 'countdown_suggestions' }).catch(() => ({ value: null }));
+      if (value === '0' || value === 'false') return setSuggestionsVisible(false);
+      const opens = Number(localStorage.getItem('suggestionOpens') || 0) + 1;
+      localStorage.setItem('suggestionOpens', String(opens));
+      const show = shouldSuggestOnOpen(opens);
+      setSuggestionsVisible(show);
+      if (show && isNative) setCalendarBirthdays(await fetchUpcomingBirthdays(SUGGESTION_WINDOW_DAYS));
+    };
+    void onOpen();
+    if (!isNative) return;
+    const handle = CapacitorApp.addListener('appStateChange', ({ isActive }) => { if (isActive) void onOpen(); });
+    return () => { void handle.then(h => h.remove()); };
+  }, [isNative]);
+
+  const holidaySuggestions = suggestionsVisible
+    ? pickHolidaySuggestions(holidayCountry, events, dismissedHolidays, new Date(), calendarBirthdays)
+    : [];
 
   const dismissHoliday = (id: string) => {
     setDismissedHolidays(prev => {
@@ -1607,9 +1632,12 @@ export default function Index() {
   const handleAddHoliday = (s: HolidaySuggestion) => {
     trigger('medium');
     pendingHolidayRef.current = s.id;
+    // Birthdays start from the birth year so the card shows which one it is (#30).
+    const target = new Date(s.date);
+    if (s.age) target.setFullYear(target.getFullYear() - s.age);
     setImportPrefillData({
-      title: t(`holidays.names.${s.key}`),
-      targetDate: s.date.toISOString(),
+      title: s.label ?? t(`holidays.names.${s.key}`),
+      targetDate: target.toISOString(),
       emoji: s.emoji,
       isRecurring: s.isRecurring,
       hasTime: s.hasTime,

@@ -329,10 +329,11 @@
     "yearsToday": "{{count}} år i dag"
   },
   "holidays": {
-    "sectionTitle": "Helgdagar på väg",
+    "sectionTitle": "Förslag på nedräkningar",
     "add": "Lägg till",
     "addAria": "Lägg till nedräkning till {{name}}",
     "dismissAria": "Dölj {{name}}",
+    "turns": "Fyller {{age}}",
     "names": {
       "newYear": "Nyår",
       "easter": "Påsk",

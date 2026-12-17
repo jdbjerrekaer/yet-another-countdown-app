@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { easterSunday, holidayDate, pickHolidaySuggestions, resolveHolidayCountry, HOLIDAYS } from './holidays';
+import { easterSunday, holidayDate, isMilestoneAge, pickHolidaySuggestions, resolveHolidayCountry, shouldSuggestOnOpen, HOLIDAYS } from './holidays';
 import type { CountdownEvent } from '../types/countdown';
 
 const ymd = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -89,5 +89,36 @@ describe('pickHolidaySuggestions', () => {
 
   it('returns nothing for unsupported countries', () => {
     expect(pickHolidaySuggestions(null, [], [], at('2026-12-17'))).toEqual([]);
+  });
+});
+
+describe('birthday suggestions', () => {
+  const bday = (name: string, date: string, age: number) => ({ name, date: at(date), age });
+
+  it('suggests every birthday under 21, every fifth after, every one past 70', () => {
+    const yes = [1, 5, 18, 20, 25, 30, 45, 70, 71, 72, 90];
+    const no = [0, 21, 22, 24, 26, 31, 44, 69];
+    for (const a of yes) expect(isMilestoneAge(a)).toBe(true);
+    for (const a of no) expect(isMilestoneAge(a)).toBe(false);
+  });
+
+  it('merges milestone birthdays with holidays, nearest two win', () => {
+    const birthdays = [bday("Kate's Birthday", '2026-12-20', 30), bday("Bo's Birthday", '2026-12-19', 31)];
+    const s = pickHolidaySuggestions('DK', [], [], at('2026-12-17'), birthdays);
+    expect(s.map((x) => x.label ?? x.key)).toEqual(["Kate's Birthday", 'christmasEve']);
+    expect(s[0]).toMatchObject({ id: "birthday:Kate's Birthday:2026", age: 30, isRecurring: true });
+  });
+
+  it('skips birthdays already counted down to, dismissed, or out of the window', () => {
+    const kate = [bday("Kate's Birthday", '2026-12-20', 30)];
+    expect(pickHolidaySuggestions(null, [event('1996-12-20', true)], [], at('2026-12-17'), kate)).toEqual([]);
+    expect(pickHolidaySuggestions(null, [], ["birthday:Kate's Birthday:2026"], at('2026-12-17'), kate)).toEqual([]);
+    expect(pickHolidaySuggestions(null, [], [], at('2026-07-01'), kate)).toEqual([]);
+  });
+});
+
+describe('shouldSuggestOnOpen', () => {
+  it('shows on the first open and every third after', () => {
+    expect([1, 2, 3, 4, 5, 6, 7].map(shouldSuggestOnOpen)).toEqual([true, false, false, true, false, false, true]);
   });
 });
