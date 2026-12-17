@@ -30,7 +30,8 @@ concurrency:
 jobs:
   release:
     # Apple requires uploads built with Xcode 26 / iOS 26 SDK or later (since 2026-04-28).
-    runs-on: macos-26
+    # x64 image: the arm64 macos-26 label sat queued until GitHub cancelled it (capacity).
+    runs-on: macos-26-intel
     timeout-minutes: 60
     env:
       TEAM_ID: 5N8M677RB6
