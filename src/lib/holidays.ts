@@ -194,6 +194,6 @@ export function pickHolidaySuggestions(
   return out.sort((a, b) => a.date.getTime() - b.date.getTime()).slice(0, MAX_SUGGESTIONS);
 }
 
-/** Show suggestions on every SUGGEST_EVERY_N_OPENS-th app open, starting with the first. */
+/** Show suggestions on every SUGGEST_EVERY_N_OPENS-th counted open (the onboarding launch never counts). */
 export const SUGGEST_EVERY_N_OPENS = 3;
-export const shouldSuggestOnOpen = (openCount: number) => (openCount - 1) % SUGGEST_EVERY_N_OPENS === 0;
+export const shouldSuggestOnOpen = (openCount: number) => openCount > 0 && openCount % SUGGEST_EVERY_N_OPENS === 0;

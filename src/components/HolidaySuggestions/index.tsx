@@ -18,9 +18,9 @@ export function HolidaySuggestions({ suggestions, onAdd, onDismiss }: Props) {
   if (suggestions.length === 0) return null;
 
   return (
-    <section className="space-y-3 w-full animate-fade-in" aria-label={t('holidays.sectionTitle')}>
+    <section className="space-y-3 w-full animate-fade-in" aria-label={t('holidays.sectionTitle', { count: suggestions.length })}>
       <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider pl-4">
-        {t('holidays.sectionTitle')}
+        {t('holidays.sectionTitle', { count: suggestions.length })}
       </h2>
       <div className="space-y-2">
         {suggestions.map((s) => {

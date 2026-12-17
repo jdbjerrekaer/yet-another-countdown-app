@@ -329,7 +329,8 @@
     "yearsToday": "{{count}} ans aujourd'hui"
   },
   "holidays": {
-    "sectionTitle": "Comptes à rebours suggérés",
+    "sectionTitle_one": "Compte à rebours suggéré",
+    "sectionTitle_other": "Comptes à rebours suggérés",
     "add": "Ajouter",
     "addAria": "Ajouter un compte à rebours pour {{name}}",
     "dismissAria": "Masquer {{name}}",

@@ -311,6 +311,9 @@ export default function Index() {
   const pendingHolidayRef = useRef<string | null>(null);
   // Decided once per app open (launch or return from background).
   const [suggestionsVisible, setSuggestionsVisible] = useState(false);
+  // The launch that meets first-run onboarding is its own experience: none of
+  // that session's opens count toward suggestions.
+  const onboardingSessionRef = useRef(!localStorage.getItem('firstRunShown'));
   const [calendarBirthdays, setCalendarBirthdays] = useState<CalendarBirthday[]>([]);
   const [canSaveForm, setCanSaveForm] = useState(false);
   const [canImportCalendar, setCanImportCalendar] = useState(false);
@@ -1377,6 +1380,8 @@ export default function Index() {
 
   const handleSave = async (title: string, date: Date, emoji: string, isRecurring: boolean, hasSpecificTime: boolean, emojiColor?: string, emojiShape?: EmojiShape, invertTimeFormat?: boolean) => {
     const saveKind = editingEvent ? 'edit' : 'create';
+    // Accepting our own suggestion should not be answered with an interstitial.
+    const fromSuggestion = !editingEvent && !!pendingHolidayRef.current;
 
     // ponytail: unchanged edit = same as cancel, no rescheduling and no "changes saved" toast
     if (editingEvent && !hasEventChanged(editingEvent, {
@@ -1433,7 +1438,7 @@ export default function Index() {
       setEvents(prev => [...prev, newEvent]);
       setSelectedEventId(newEvent.id);
       // Saved from a holiday suggestion: retire it even if the date was changed.
-      if (pendingHolidayRef.current) dismissHoliday(pendingHolidayRef.current);
+      if (fromSuggestion) dismissHoliday(pendingHolidayRef.current!);
       
       // Schedule notification for the new event
       const targetDateForNotification = isRecurring 
@@ -1477,7 +1482,7 @@ export default function Index() {
       return;
     }
 
-    void AdsManager.maybeShowInterstitialAfterSave({ kind: saveKind });
+    void AdsManager.maybeShowInterstitialAfterSave({ kind: saveKind, skipAd: fromSuggestion });
   };
 
   const handleEdit = (event: CountdownEvent) => {
@@ -1597,15 +1602,18 @@ export default function Index() {
       .catch(() => setHolidayCountry(resolveHolidayCountry(deviceRegion())));
   }, [isNative]);
 
-  // Not on every open: only every few opens, and never when the user turned
-  // "Countdown suggestions" off in the iOS Settings app.
+  // Not on every open: only every few opens, never in the onboarding session,
+  // and never when "Countdown suggestions" is off in the iOS Settings app.
+  // A turn that loses to a takeover (below) carries over to the next open.
   useEffect(() => {
     const onOpen = async () => {
+      if (onboardingSessionRef.current) return setSuggestionsVisible(false);
       const { value } = await Preferences.get({ key: 'countdown_suggestions' }).catch(() => ({ value: null }));
       if (value === '0' || value === 'false') return setSuggestionsVisible(false);
       const opens = Number(localStorage.getItem('suggestionOpens') || 0) + 1;
       localStorage.setItem('suggestionOpens', String(opens));
-      const show = shouldSuggestOnOpen(opens);
+      const show = shouldSuggestOnOpen(opens) || localStorage.getItem('suggestionsPending') === '1';
+      localStorage.removeItem('suggestionsPending');
       setSuggestionsVisible(show);
       if (show && isNative) setCalendarBirthdays(await fetchUpcomingBirthdays(SUGGESTION_WINDOW_DAYS));
     };
@@ -1614,6 +1622,16 @@ export default function Index() {
     const handle = CapacitorApp.addListener('appStateChange', ({ isActive }) => { if (isActive) void onOpen(); });
     return () => { void handle.then(h => h.remove()); };
   }, [isNative]);
+
+  // One ask per open: when the app itself takes over the screen (tracking
+  // pre-prompt, widget confirmation), suggestions step aside for this open.
+  // The editor and remove-ads sheet are user-opened, so they don't count.
+  const isAppTakeoverOpen = isTrackingConsentOpen || isWidgetOnboardingOpen || isFirstRunOpen;
+  useEffect(() => {
+    if (!isAppTakeoverOpen || !suggestionsVisible) return;
+    setSuggestionsVisible(false);
+    localStorage.setItem('suggestionsPending', '1');
+  }, [isAppTakeoverOpen, suggestionsVisible]);
 
   const holidaySuggestions = suggestionsVisible
     ? pickHolidaySuggestions(holidayCountry, events, dismissedHolidays, new Date(), calendarBirthdays)

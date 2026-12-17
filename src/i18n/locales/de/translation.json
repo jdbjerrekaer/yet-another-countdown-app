@@ -329,7 +329,8 @@
     "yearsToday": "heute vor {{count}} Jahren"
   },
   "holidays": {
-    "sectionTitle": "Countdown-Vorschläge",
+    "sectionTitle_one": "Countdown-Vorschlag",
+    "sectionTitle_other": "Countdown-Vorschläge",
     "add": "Hinzufügen",
     "addAria": "Countdown für {{name}} hinzufügen",
     "dismissAria": "{{name}} ausblenden",

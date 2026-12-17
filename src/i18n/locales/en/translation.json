@@ -329,7 +329,8 @@
     "yearsToday": "{{count}} years today"
   },
   "holidays": {
-    "sectionTitle": "Suggested countdowns",
+    "sectionTitle_one": "Suggested countdown",
+    "sectionTitle_other": "Suggested countdowns",
     "add": "Add",
     "addAria": "Add {{name}} countdown",
     "dismissAria": "Hide {{name}}",

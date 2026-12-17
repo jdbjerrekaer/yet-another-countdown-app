@@ -447,7 +447,8 @@ export const AdsManager = {
     }
   },
 
-  maybeShowInterstitialAfterSave: async ({ kind }: { kind: SaveKind }) => {
+  /** skipAd: still count the save, but show nothing (e.g. a countdown the app itself suggested). */
+  maybeShowInterstitialAfterSave: async ({ kind, skipAd = false }: { kind: SaveKind; skipAd?: boolean }) => {
     if (!Capacitor.isNativePlatform()) return;
 
     let createdCount = await getNumber(PREF_CREATED_COUNT);
@@ -457,7 +458,7 @@ export const AdsManager = {
       createdCount = 1;
     }
 
-    if (createdCount < MIN_CREATED_COUNT_FOR_INTERSTITIAL) return;
+    if (skipAd || createdCount < MIN_CREATED_COUNT_FOR_INTERSTITIAL) return;
 
     const enabled = await isAdsEnabled();
     if (!enabled) return;

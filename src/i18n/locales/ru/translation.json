@@ -369,7 +369,10 @@
     "yearsToday": "{{count}} лет сегодня"
   },
   "holidays": {
-    "sectionTitle": "Предлагаемые отсчёты",
+    "sectionTitle_one": "Предлагаемый отсчёт",
+    "sectionTitle_few": "Предлагаемые отсчёты",
+    "sectionTitle_many": "Предлагаемые отсчёты",
+    "sectionTitle_other": "Предлагаемые отсчёты",
     "add": "Добавить",
     "addAria": "Добавить отсчёт: {{name}}",
     "dismissAria": "Скрыть {{name}}",

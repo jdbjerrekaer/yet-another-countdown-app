@@ -329,7 +329,8 @@
     "yearsToday": "hoy hace {{count}} años"
   },
   "holidays": {
-    "sectionTitle": "Cuentas atrás sugeridas",
+    "sectionTitle_one": "Cuenta atrás sugerida",
+    "sectionTitle_other": "Cuentas atrás sugeridas",
     "add": "Añadir",
     "addAria": "Añadir cuenta atrás para {{name}}",
     "dismissAria": "Ocultar {{name}}",

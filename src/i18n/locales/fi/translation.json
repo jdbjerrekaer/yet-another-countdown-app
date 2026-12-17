@@ -329,7 +329,8 @@
     "yearsToday": "{{count}} vuotta tänään"
   },
   "holidays": {
-    "sectionTitle": "Laskuriehdotukset",
+    "sectionTitle_one": "Laskuriehdotus",
+    "sectionTitle_other": "Laskuriehdotukset",
     "add": "Lisää",
     "addAria": "Lisää laskuri: {{name}}",
     "dismissAria": "Piilota {{name}}",

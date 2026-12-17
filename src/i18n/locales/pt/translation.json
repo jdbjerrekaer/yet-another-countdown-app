@@ -329,7 +329,8 @@
     "yearsToday": "{{count}} anos hoje"
   },
   "holidays": {
-    "sectionTitle": "Contagens sugeridas",
+    "sectionTitle_one": "Contagem sugerida",
+    "sectionTitle_other": "Contagens sugeridas",
     "add": "Adicionar",
     "addAria": "Adicionar contagem para {{name}}",
     "dismissAria": "Ocultar {{name}}",

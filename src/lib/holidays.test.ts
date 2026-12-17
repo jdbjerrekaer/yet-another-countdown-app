@@ -118,7 +118,7 @@ describe('birthday suggestions', () => {
 });
 
 describe('shouldSuggestOnOpen', () => {
-  it('shows on the first open and every third after', () => {
-    expect([1, 2, 3, 4, 5, 6, 7].map(shouldSuggestOnOpen)).toEqual([true, false, false, true, false, false, true]);
+  it('shows on every third counted open, never the first', () => {
+    expect([1, 2, 3, 4, 5, 6, 7].map(shouldSuggestOnOpen)).toEqual([false, false, true, false, false, true, false]);
   });
 });

@@ -329,7 +329,8 @@
     "yearsToday": "{{count}} år i dag"
   },
   "holidays": {
-    "sectionTitle": "Forslag til nedtellinger",
+    "sectionTitle_one": "Forslag til nedtelling",
+    "sectionTitle_other": "Forslag til nedtellinger",
     "add": "Legg til",
     "addAria": "Legg til nedtelling til {{name}}",
     "dismissAria": "Skjul {{name}}",
