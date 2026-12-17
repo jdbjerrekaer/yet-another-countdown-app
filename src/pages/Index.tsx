@@ -60,6 +60,7 @@ import { syncLiveActivities } from '@/lib/liveActivities';
 import BuildInfo from '@/plugins/BuildInfoPlugin';
 import { HolidaySuggestions } from '@/components/HolidaySuggestions';
 import { colorForEmoji } from '@/components/ColorWheelPicker';
+import { startFlight } from '@/lib/flyIntoList';
 import { CalendarBirthday, HolidaySuggestion, pickHolidaySuggestions, resolveHolidayCountry, shouldSuggestOnOpen, SUGGESTION_WINDOW_DAYS } from '@/lib/holidays';
 import { fetchUpcomingBirthdays } from '@/lib/calendarImport';
 import { Preferences } from '@capacitor/preferences';
@@ -310,6 +311,7 @@ export default function Index() {
     try { return JSON.parse(localStorage.getItem('holidaySuggestionsDismissed') || '[]'); } catch { return []; }
   });
   const pendingHolidayRef = useRef<string | null>(null);
+  const lastCreatedIdRef = useRef<string | null>(null);
   // Decided once per app open (launch or return from background).
   const [suggestionsVisible, setSuggestionsVisible] = useState(false);
   // The launch that meets first-run onboarding is its own experience: none of
@@ -1436,10 +1438,11 @@ export default function Index() {
         hasTime: hasSpecificTime,
         invertTimeFormat,
       }, generateId());
+      lastCreatedIdRef.current = newEvent.id;
       setEvents(prev => [...prev, newEvent]);
       setSelectedEventId(newEvent.id);
-      // Saved from a holiday suggestion: retire it even if the date was changed.
-      if (fromSuggestion) dismissHoliday(pendingHolidayRef.current!);
+      // A suggestion that became a countdown is hidden while that countdown exists
+      // (pickHolidaySuggestions skips covered dates); delete it and it comes back until X.
       
       // Schedule notification for the new event
       const targetDateForNotification = isRecurring 
@@ -1648,23 +1651,33 @@ export default function Index() {
     });
   };
 
-  const handleAddHoliday = (s: HolidaySuggestion) => {
+  // + on a suggestion creates the countdown straight away; the card flies into the list.
+  const handleAddHoliday = async (s: HolidaySuggestion, card: HTMLElement | null) => {
     trigger('medium');
     pendingHolidayRef.current = s.id;
+    lastCreatedIdRef.current = null;
+    // Land as soon as the new card is inserted: a MutationObserver fires before
+    // paint, so the card never shows in its slot ahead of the flight.
+    let land = card ? startFlight(card, s.emoji) : null;
+    const settle = (el: HTMLElement | null) => { observer.disconnect(); window.clearTimeout(timer); land?.(el); land = null; };
+    const observer = new MutationObserver(() => {
+      const id = lastCreatedIdRef.current;
+      const el = id ? document.querySelector<HTMLElement>(`[data-sortable-id="${id}"]`) : null;
+      if (el) settle(el);
+    });
+    observer.observe(document.body, { childList: true, subtree: true });
+    const timer = window.setTimeout(() => settle(null), 3000);
     // Birthdays start from the birth year so the card shows which one it is (#30).
     const target = new Date(s.date);
     if (s.age) target.setFullYear(target.getFullYear() - s.age);
-    setImportPrefillData({
-      title: s.label ?? t(`holidays.names.${s.key}`),
-      targetDate: target.toISOString(),
-      emoji: s.emoji,
-      // The colour wheel only recolours when the emoji changes, so a prefilled one needs its colour too.
-      emojiColor: colorForEmoji(s.emoji),
-      isRecurring: s.isRecurring,
-      hasTime: s.hasTime,
-    });
-    setEditingEvent(null);
-    setIsModalOpen(true);
+    try {
+      await handleSave(s.label ?? t(`holidays.names.${s.key}`), target, s.emoji, s.isRecurring, s.hasTime, colorForEmoji(s.emoji));
+    } catch (e) {
+      settle(null); // save failed: put the card back
+      throw e;
+    } finally {
+      pendingHolidayRef.current = null;
+    }
   };
 
   const handleAddNew = async () => {
