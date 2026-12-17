@@ -1,0 +1,59 @@
+import { useTranslation } from 'react-i18next';
+import { Plus, X } from 'lucide-react';
+import { EmojiContainer } from '@/components/EmojiContainer';
+import { RelativePhrase } from '@/components/RelativePhrase';
+import { useLegacyTimeFormat } from '@/lib/useLegacyTimeFormat';
+import type { HolidaySuggestion } from '@/lib/holidays';
+
+interface Props {
+  suggestions: HolidaySuggestion[];
+  onAdd: (suggestion: HolidaySuggestion) => void;
+  onDismiss: (suggestion: HolidaySuggestion) => void;
+}
+
+/** Offered, never auto-created: Add opens the editor prefilled, X hides it for this year. */
+export function HolidaySuggestions({ suggestions, onAdd, onDismiss }: Props) {
+  const { t } = useTranslation();
+  const legacy = useLegacyTimeFormat();
+  if (suggestions.length === 0) return null;
+
+  return (
+    <section className="space-y-3 w-full animate-fade-in" aria-label={t('holidays.sectionTitle')}>
+      <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider pl-4">
+        {t('holidays.sectionTitle')}
+      </h2>
+      <div className="space-y-2">
+        {suggestions.map((s) => {
+          const title = t(`holidays.names.${s.key}`);
+          return (
+            <div
+              key={s.id}
+              className="w-full p-4 flex items-center gap-4 rounded-2xl border border-dashed border-border"
+            >
+              <EmojiContainer emoji={s.emoji} size={48} radius={12} emojiClassName="text-2xl" />
+              <div className="flex-1 min-w-0">
+                <h3 className="font-semibold text-foreground truncate">{title}</h3>
+                <RelativePhrase className="text-sm text-muted-foreground" target={s.date} includeTime={false} legacy={legacy} />
+              </div>
+              <button
+                onClick={() => onAdd(s)}
+                aria-label={t('holidays.addAria', { name: title })}
+                className="wo-primary flex items-center gap-1 rounded-full px-3.5 py-2 text-sm font-semibold transition-transform duration-150 active:scale-[0.97] outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              >
+                <Plus className="w-4 h-4" />
+                {t('holidays.add')}
+              </button>
+              <button
+                onClick={() => onDismiss(s)}
+                aria-label={t('holidays.dismissAria', { name: title })}
+                className="-mr-1 p-1.5 rounded-full text-muted-foreground transition-transform duration-150 active:scale-90 outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+          );
+        })}
+      </div>
+    </section>
+  );
+}

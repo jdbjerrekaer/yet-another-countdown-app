@@ -367,5 +367,33 @@
   },
   "liveActivity": {
     "yearsToday": "{{count}} лет сегодня"
+  },
+  "holidays": {
+    "sectionTitle": "Скоро праздники",
+    "add": "Добавить",
+    "addAria": "Добавить отсчёт: {{name}}",
+    "dismissAria": "Скрыть {{name}}",
+    "names": {
+      "newYear": "Новый год",
+      "easter": "Пасха",
+      "ascension": "Вознесение",
+      "christmasEve": "Сочельник",
+      "christmasDay": "Рождество",
+      "labourDay": "День труда",
+      "midsummerEve": "Канун Иванова дня",
+      "epiphany": "Крещение",
+      "nationalDay": "Национальный день",
+      "constitutionDay": "День Конституции",
+      "independenceDay": "День независимости",
+      "germanUnityDay": "День германского единства",
+      "bastilleDay": "День взятия Бастилии",
+      "republicDay": "День Республики",
+      "ferragosto": "Феррагосто",
+      "freedomDay": "День свободы",
+      "portugalDay": "День Португалии",
+      "memorialDay": "День памяти",
+      "thanksgiving": "День благодарения",
+      "canadaDay": "День Канады"
+    }
   }
 }

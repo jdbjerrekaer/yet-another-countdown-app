@@ -327,5 +327,33 @@
   },
   "liveActivity": {
     "yearsToday": "hoy hace {{count}} años"
+  },
+  "holidays": {
+    "sectionTitle": "Festivos próximos",
+    "add": "Añadir",
+    "addAria": "Añadir cuenta atrás para {{name}}",
+    "dismissAria": "Ocultar {{name}}",
+    "names": {
+      "newYear": "Año Nuevo",
+      "easter": "Pascua",
+      "ascension": "Día de la Ascensión",
+      "christmasEve": "Nochebuena",
+      "christmasDay": "Navidad",
+      "labourDay": "Día del Trabajo",
+      "midsummerEve": "Víspera de San Juan",
+      "epiphany": "Día de Reyes",
+      "nationalDay": "Fiesta Nacional",
+      "constitutionDay": "Día de la Constitución",
+      "independenceDay": "Día de la Independencia",
+      "germanUnityDay": "Día de la Unidad Alemana",
+      "bastilleDay": "Día de la Bastilla",
+      "republicDay": "Fiesta de la República",
+      "ferragosto": "Ferragosto",
+      "freedomDay": "Día de la Libertad",
+      "portugalDay": "Día de Portugal",
+      "memorialDay": "Memorial Day",
+      "thanksgiving": "Acción de Gracias",
+      "canadaDay": "Día de Canadá"
+    }
   }
 }

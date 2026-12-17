@@ -58,6 +58,8 @@ import { PurchasesManager } from '@/lib/purchases/purchasesManager';
 import { createCountdownEvent, hasEventChanged, removeCountdownEvent, updateCountdownEvent } from '@/lib/countdownEvents';
 import { syncLiveActivities } from '@/lib/liveActivities';
 import BuildInfo from '@/plugins/BuildInfoPlugin';
+import { HolidaySuggestions } from '@/components/HolidaySuggestions';
+import { HolidaySuggestion, pickHolidaySuggestions, resolveHolidayCountry } from '@/lib/holidays';
 
 const WIDGET_SIZES: { id: WidgetSize; labelKey: string }[] = [
   { id: 'small', labelKey: 'widget.sizes.small' },
@@ -298,6 +300,13 @@ export default function Index() {
   // they grow back in instead of popping into the list fully formed.
   const [restoringIds, setRestoringIds] = useState<string[]>([]);
   const [importPrefillData, setImportPrefillData] = useState<EventImportPayload | null>(null);
+  // Public-holiday suggestions: country from the App Store storefront, else the
+  // device region. Dismissed ids are `${country}:${key}:${year}`.
+  const [holidayCountry, setHolidayCountry] = useState<string | null>(null);
+  const [dismissedHolidays, setDismissedHolidays] = useState<string[]>(() => {
+    try { return JSON.parse(localStorage.getItem('holidaySuggestionsDismissed') || '[]'); } catch { return []; }
+  });
+  const pendingHolidayRef = useRef<string | null>(null);
   const [canSaveForm, setCanSaveForm] = useState(false);
   const [canImportCalendar, setCanImportCalendar] = useState(false);
   const datePickerModalRef = useRef<DatePickerModalRef>(null);
@@ -1418,6 +1427,8 @@ export default function Index() {
       }, generateId());
       setEvents(prev => [...prev, newEvent]);
       setSelectedEventId(newEvent.id);
+      // Saved from a holiday suggestion: retire it even if the date was changed.
+      if (pendingHolidayRef.current) dismissHoliday(pendingHolidayRef.current);
       
       // Schedule notification for the new event
       const targetDateForNotification = isRecurring 
@@ -1573,6 +1584,39 @@ export default function Index() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isNative, events, i18n.language]);
 
+  useEffect(() => {
+    const deviceRegion = () => { try { return new Intl.Locale(navigator.language).maximize().region; } catch { return undefined; } };
+    if (!isNative) { setHolidayCountry(resolveHolidayCountry(deviceRegion())); return; }
+    BuildInfo.getRegion()
+      .then(({ storefront, device }) => setHolidayCountry(resolveHolidayCountry(storefront, device, deviceRegion())))
+      .catch(() => setHolidayCountry(resolveHolidayCountry(deviceRegion())));
+  }, [isNative]);
+
+  const holidaySuggestions = pickHolidaySuggestions(holidayCountry, events, dismissedHolidays);
+
+  const dismissHoliday = (id: string) => {
+    setDismissedHolidays(prev => {
+      // Ids carry the year, so drop last year's to keep the list short.
+      const year = new Date().getFullYear();
+      const next = [...prev.filter(d => Number(d.split(':')[2]) >= year), id];
+      localStorage.setItem('holidaySuggestionsDismissed', JSON.stringify(next));
+      return next;
+    });
+  };
+
+  const handleAddHoliday = (s: HolidaySuggestion) => {
+    trigger('medium');
+    pendingHolidayRef.current = s.id;
+    setImportPrefillData({
+      title: t(`holidays.names.${s.key}`),
+      targetDate: s.date.toISOString(),
+      emoji: s.emoji,
+      isRecurring: s.isRecurring,
+    });
+    setEditingEvent(null);
+    setIsModalOpen(true);
+  };
+
   const handleAddNew = async () => {
     console.log('handleAddNew called');
     trigger('medium');
@@ -1596,6 +1640,7 @@ export default function Index() {
     setIsModalOpen(false);
     setEditingEvent(null);
     setImportPrefillData(null);
+    pendingHolidayRef.current = null;
   };
 
   const handleOpenRemoveAds = () => {
@@ -2023,6 +2068,9 @@ export default function Index() {
               >
                 {t('app.orImportFromCalendar')}
               </button>
+              <div className="w-full mt-12">
+                <HolidaySuggestions suggestions={holidaySuggestions} onAdd={handleAddHoliday} onDismiss={(s) => dismissHoliday(s.id)} />
+              </div>
             </div>
           ) : (
             <div className="space-y-8 animate-fade-in">
@@ -2117,6 +2165,8 @@ export default function Index() {
                   </DragOverlay>
                 </DndContext>
               </section>
+
+              <HolidaySuggestions suggestions={holidaySuggestions} onAdd={handleAddHoliday} onDismiss={(s) => dismissHoliday(s.id)} />
 
               {/* Widget preview section - only show on web, not native apps */}
               {selectedEvent && !isNative && (
