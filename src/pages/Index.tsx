@@ -183,6 +183,8 @@ function TripleWidgetPreview({
   );
 }
 
+const DISMISSED_HOLIDAYS_KEY = 'holidaySuggestionsHidden';
+
 export default function Index() {
   const { t, i18n } = useTranslation();
   const [isHomeScrolled, setIsHomeScrolled] = useState(false);
@@ -307,8 +309,11 @@ export default function Index() {
   // Public-holiday suggestions: country from the App Store storefront, else the
   // device region. Dismissed ids are `${country}:${key}:${year}`.
   const [holidayCountry, setHolidayCountry] = useState<string | null>(null);
+  // Builds 85-87 also wrote here when a suggestion was added, so a deleted one never
+  // came back. The new key keeps only X taps; the old list is dropped once.
   const [dismissedHolidays, setDismissedHolidays] = useState<string[]>(() => {
-    try { return JSON.parse(localStorage.getItem('holidaySuggestionsDismissed') || '[]'); } catch { return []; }
+    localStorage.removeItem('holidaySuggestionsDismissed');
+    try { return JSON.parse(localStorage.getItem(DISMISSED_HOLIDAYS_KEY) || '[]'); } catch { return []; }
   });
   const pendingHolidayRef = useRef<string | null>(null);
   const lastCreatedIdRef = useRef<string | null>(null);
@@ -1646,7 +1651,7 @@ export default function Index() {
       // Ids carry the year, so drop last year's to keep the list short.
       const year = new Date().getFullYear();
       const next = [...prev.filter(d => Number(d.split(':')[2]) >= year), id];
-      localStorage.setItem('holidaySuggestionsDismissed', JSON.stringify(next));
+      localStorage.setItem(DISMISSED_HOLIDAYS_KEY, JSON.stringify(next));
       return next;
     });
   };

@@ -34,7 +34,8 @@ export function HolidaySuggestions({ suggestions, onAdd, onDismiss }: Props) {
 
   return (
     <section className="space-y-3 w-full animate-fade-in" aria-label={t('holidays.sectionTitle', { count: suggestions.length })}>
-      <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider pl-4">
+      {/* Sentence case like the card titles: the uppercase web section label is not used in the app. */}
+      <h2 className="text-lg font-semibold text-foreground pl-1">
         {t('holidays.sectionTitle', { count: suggestions.length })}
       </h2>
       <div>
