@@ -59,6 +59,7 @@ import { createCountdownEvent, hasEventChanged, removeCountdownEvent, updateCoun
 import { syncLiveActivities } from '@/lib/liveActivities';
 import BuildInfo from '@/plugins/BuildInfoPlugin';
 import { HolidaySuggestions } from '@/components/HolidaySuggestions';
+import { colorForEmoji } from '@/components/ColorWheelPicker';
 import { CalendarBirthday, HolidaySuggestion, pickHolidaySuggestions, resolveHolidayCountry, shouldSuggestOnOpen, SUGGESTION_WINDOW_DAYS } from '@/lib/holidays';
 import { fetchUpcomingBirthdays } from '@/lib/calendarImport';
 import { Preferences } from '@capacitor/preferences';
@@ -1657,6 +1658,8 @@ export default function Index() {
       title: s.label ?? t(`holidays.names.${s.key}`),
       targetDate: target.toISOString(),
       emoji: s.emoji,
+      // The colour wheel only recolours when the emoji changes, so a prefilled one needs its colour too.
+      emojiColor: colorForEmoji(s.emoji),
       isRecurring: s.isRecurring,
       hasTime: s.hasTime,
     });

@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { Plus, X } from 'lucide-react';
 import { EmojiContainer } from '@/components/EmojiContainer';
+import { colorForEmoji } from '@/components/ColorWheelPicker';
 import { RelativePhrase } from '@/components/RelativePhrase';
 import { useLegacyTimeFormat } from '@/lib/useLegacyTimeFormat';
 import type { HolidaySuggestion } from '@/lib/holidays';
@@ -28,9 +29,11 @@ export function HolidaySuggestions({ suggestions, onAdd, onDismiss }: Props) {
           return (
             <div
               key={s.id}
-              className="w-full p-4 flex items-center gap-4 rounded-2xl border border-dashed border-border"
+              // Same surface as a countdown card; the heading and Add mark it as a suggestion.
+              className="w-full p-4 flex items-center gap-4 rounded-2xl"
+              style={{ backgroundColor: 'hsl(var(--card))' }}
             >
-              <EmojiContainer emoji={s.emoji} size={48} radius={12} emojiClassName="text-2xl" />
+              <EmojiContainer emoji={s.emoji} color={colorForEmoji(s.emoji)} size={48} radius={12} emojiClassName="text-2xl" />
               <div className="flex-1 min-w-0">
                 <h3 className="font-semibold text-foreground truncate">{title}</h3>
                 <div className="flex items-center gap-1 min-w-0 text-sm text-muted-foreground">
