@@ -187,7 +187,7 @@ export function pickHolidaySuggestions(
       const id = `${country}:${def.key}:${year}`;
       if (dismissed.includes(id) || isCovered(events, date)) continue;
       date.setHours(def.time?.[0] ?? 8, def.time?.[1] ?? 0, 0, 0);
-      out.push({ id, key: def.key, emoji: def.emoji, date, hasTime: !!def.time, isRecurring: 'fixed' in def.rule });
+      out.push({ id, key: def.key, emoji: def.emoji, date, hasTime: !!def.time, isRecurring: false }); // one-off: people add it again next year if they want it
       break;
     }
   }

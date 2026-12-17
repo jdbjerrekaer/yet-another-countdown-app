@@ -44,7 +44,8 @@ describe('pickHolidaySuggestions', () => {
   it('shows the two nearest, never more', () => {
     const s = pickHolidaySuggestions('DK', [], [], at('2026-12-17'));
     expect(s.map((x) => x.id)).toEqual(['DK:christmasEve:2026', 'DK:newYear:2027']);
-    expect(s[0].isRecurring).toBe(true);
+    // Holidays are one-off countdowns, even fixed-date ones; only birthdays repeat.
+    expect(s.every((x) => !x.isRecurring)).toBe(true);
   });
 
   it('carries the moment each holiday starts', () => {
