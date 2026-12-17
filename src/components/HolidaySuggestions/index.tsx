@@ -41,10 +41,12 @@ export function HolidaySuggestions({ suggestions, onAdd, onDismiss }: Props) {
               <button
                 onClick={() => onAdd(s)}
                 aria-label={t('holidays.addAria', { name: title })}
-                className="wo-primary flex items-center gap-1 rounded-full px-3.5 py-2 text-sm font-semibold transition-transform duration-150 active:scale-[0.97] outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                // Action icon trails the label; the icon side gets 4px less padding.
+                // Corners match the FAB's proportion (18px on 72px = 1/4 of the height).
+                className="wo-primary flex items-center gap-1 h-9 rounded-[9px] pl-3.5 pr-2.5 text-sm font-semibold transition-transform duration-150 active:scale-[0.97] outline-none focus-visible:ring-2 focus-visible:ring-primary"
               >
-                <Plus className="w-4 h-4" />
                 {t('holidays.add')}
+                <Plus className="w-4 h-4" />
               </button>
               <button
                 onClick={() => onDismiss(s)}
