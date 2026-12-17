@@ -1,8 +1,8 @@
 """Minimal App Store Connect REST client (ES256 JWT)."""
-import time, jwt, requests
+import os, time, jwt, requests
 
-KEY_ID, ISSUER = "5SS3TPSGUC", "82ed5117-fe05-464d-9467-d578064a8bee"
-KEY = open(f"/Users/jonatanbjerrekaer/.appstoreconnect/private_keys/AuthKey_{KEY_ID}.p8").read()
+KEY_ID, ISSUER = "UX92JA88H7", "82ed5117-fe05-464d-9467-d578064a8bee"
+KEY = open(os.path.expanduser(f"~/.appstoreconnect/private_keys/AuthKey_{KEY_ID}.p8")).read()
 BASE = "https://api.appstoreconnect.apple.com"
 APP_ID = "6758355259"
 
