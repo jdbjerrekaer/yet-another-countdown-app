@@ -1,0 +1,119 @@
+name: iOS Release (TestFlight upload)
+
+# Builds the Capacitor iOS app on a GitHub-hosted Mac and uploads it to App Store
+# Connect. Run it from the Actions tab: "Run workflow", pick the branch (main),
+# enter version + build number. It does not attach the build to an App Store
+# version or submit for review.
+#
+# Secrets (same format as ios-iap-preflight.yml): ASC_KEY_ID, ASC_ISSUER_ID and
+# ASC_KEY_CONTENT (base64 of the .p8). The key must be an Admin team key: signing
+# uses Xcode's automatic provisioning plus cloud-managed distribution certificates,
+# so no certificates or profiles are stored in the repo.
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Marketing version (CFBundleShortVersionString), e.g. 2026.12.16'
+        required: true
+      build:
+        description: 'Build number (CFBundleVersion), must be higher than the last upload'
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios-release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    # Apple requires uploads built with Xcode 26 / iOS 26 SDK or later (since 2026-04-28).
+    runs-on: macos-26
+    timeout-minutes: 60
+    env:
+      TEAM_ID: 5N8M677RB6
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Select newest stable Xcode 26
+        run: |
+          XCODE=$(ls -d /Applications/Xcode_26*.app | grep -vi beta | sort -V | tail -1)
+          sudo xcode-select -s "$XCODE"
+          xcodebuild -version
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+
+      - name: Set version and build number in both Info.plists
+        env:
+          VERSION: ${{ inputs.version }}
+          BUILD: ${{ inputs.build }}
+        run: |
+          for p in ios/App/App/Info.plist ios/App/CountdownWidget/Info.plist; do
+            /usr/libexec/PlistBuddy -c "Set :CFBundleShortVersionString $VERSION" -c "Set :CFBundleVersion $BUILD" "$p"
+            echo "$p: $(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$p") ($(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$p"))"
+          done
+
+      - name: Build web app and sync iOS (runs pod install)
+        run: |
+          npm ci
+          npm run build
+          npx cap sync ios
+
+      - name: Write App Store Connect key
+        env:
+          ASC_KEY_CONTENT: ${{ secrets.ASC_KEY_CONTENT }}
+        run: echo "$ASC_KEY_CONTENT" | base64 -d > "$RUNNER_TEMP/AuthKey.p8"
+
+      - name: Archive
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+        # The project's Release config signs manually with local profiles that do not
+        # exist on the runner, so switch every target to automatic signing here.
+        run: |
+          xcodebuild archive \
+            -workspace ios/App/App.xcworkspace \
+            -scheme App \
+            -configuration Release \
+            -destination 'generic/platform=iOS' \
+            -archivePath "$RUNNER_TEMP/App.xcarchive" \
+            -allowProvisioningUpdates \
+            -authenticationKeyPath "$RUNNER_TEMP/AuthKey.p8" \
+            -authenticationKeyID "$ASC_KEY_ID" \
+            -authenticationKeyIssuerID "$ASC_ISSUER_ID" \
+            CODE_SIGN_STYLE=Automatic \
+            DEVELOPMENT_TEAM="$TEAM_ID" \
+            CODE_SIGN_IDENTITY="Apple Development" \
+            PROVISIONING_PROFILE_SPECIFIER=""
+
+      - name: Export and upload to App Store Connect
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+        # ios/ExportOptions.plist: method app-store-connect, destination upload,
+        # signingStyle automatic. Exit 0 alone is not proof of delivery, so check the log.
+        run: |
+          set -o pipefail
+          xcodebuild -exportArchive \
+            -archivePath "$RUNNER_TEMP/App.xcarchive" \
+            -exportPath "$RUNNER_TEMP/export" \
+            -exportOptionsPlist ios/ExportOptions.plist \
+            -allowProvisioningUpdates \
+            -authenticationKeyPath "$RUNNER_TEMP/AuthKey.p8" \
+            -authenticationKeyID "$ASC_KEY_ID" \
+            -authenticationKeyIssuerID "$ASC_ISSUER_ID" \
+            2>&1 | tee "$RUNNER_TEMP/export.log"
+          grep -i "delivery uuid" "$RUNNER_TEMP/export.log" || true
+          grep -q "UPLOAD SUCCEEDED" "$RUNNER_TEMP/export.log" || { echo "::error::No UPLOAD SUCCEEDED in export log"; exit 1; }
+          echo "Uploaded ${{ inputs.version }} (${{ inputs.build }}). Processing in App Store Connect takes 5-30 min." >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Remove key
+        if: always()
+        run: rm -f "$RUNNER_TEMP/AuthKey.p8"
