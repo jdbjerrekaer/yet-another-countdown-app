@@ -120,6 +120,10 @@ describe('birthday suggestions', () => {
 
 describe('shouldSuggestOnOpen', () => {
   it('shows on every third counted open, never the first', () => {
-    expect([1, 2, 3, 4, 5, 6, 7].map(shouldSuggestOnOpen)).toEqual([false, false, true, false, false, true, false]);
+    expect([1, 2, 3, 4, 5, 6, 7].map((n) => shouldSuggestOnOpen(n))).toEqual([false, false, true, false, false, true, false]);
+  });
+  it('shows on every open with more than 2 countdowns', () => {
+    expect([1, 2, 4].map((n) => shouldSuggestOnOpen(n, 3))).toEqual([true, true, true]);
+    expect(shouldSuggestOnOpen(1, 2)).toBe(false);
   });
 });

@@ -1628,7 +1628,9 @@ export default function Index() {
       }
       const opens = Number(localStorage.getItem('suggestionOpens') || 0) + 1;
       localStorage.setItem('suggestionOpens', String(opens));
-      const show = reset === '1' || shouldSuggestOnOpen(opens) || localStorage.getItem('suggestionsPending') === '1';
+      let countdowns = 0;
+      try { countdowns = (JSON.parse(localStorage.getItem('countdowns') || '[]') as unknown[]).length; } catch { /* none */ }
+      const show = reset === '1' || shouldSuggestOnOpen(opens, countdowns) || localStorage.getItem('suggestionsPending') === '1';
       localStorage.removeItem('suggestionsPending');
       setSuggestionsVisible(show);
       if (show && isNative) setCalendarBirthdays(await fetchUpcomingBirthdays(SUGGESTION_WINDOW_DAYS));
