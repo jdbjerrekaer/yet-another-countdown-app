@@ -20,8 +20,11 @@ export function startFlight(card: HTMLElement, emoji: string, onLeft: () => void
   const ghost = document.createElement('div');
   Object.assign(ghost.style, {
     position: 'fixed', left: `${from.left}px`, top: `${from.top}px`, width: `${from.width}px`, height: `${from.height}px`,
-    zIndex: '9999', pointerEvents: 'none', transformOrigin: 'center', willChange: 'transform',
+    zIndex: '9999', pointerEvents: 'none', willChange: 'transform',
   });
+  // Two layers: the ghost moves (ride down with the list, then fly), the lifter scales.
+  const lifter = document.createElement('div');
+  Object.assign(lifter.style, { position: 'absolute', inset: '0', transformOrigin: 'center', willChange: 'transform' });
   // The lift shadow is its own layer whose opacity fades: animating box-shadow repaints every frame.
   const shadow = document.createElement('div');
   Object.assign(shadow.style, {
@@ -31,13 +34,14 @@ export function startFlight(card: HTMLElement, emoji: string, onLeft: () => void
   const clone = card.cloneNode(true) as HTMLElement;
   clone.querySelectorAll('button').forEach((b) => b.remove());
   Object.assign(clone.style, { position: 'relative', width: '100%', height: '100%', margin: '0' });
-  ghost.append(shadow, clone);
+  lifter.append(shadow, clone);
+  ghost.append(lifter);
   document.body.appendChild(ghost);
   card.style.visibility = 'hidden';
 
   // Lift: the card comes toward the user before it travels.
   const LIFT_MS = 200;
-  const lift = ghost.animate([{ transform: 'none' }, { transform: LIFTED }], { duration: LIFT_MS, easing: EASE_OUT, fill: 'forwards' });
+  lifter.animate([{ transform: 'none' }, { transform: LIFTED }], { duration: LIFT_MS, easing: EASE_OUT, fill: 'forwards' });
   shadow.animate([{ opacity: 0 }, { opacity: 1 }], { duration: LIFT_MS, easing: EASE_OUT, fill: 'forwards' });
 
   return (target) => {
@@ -51,25 +55,25 @@ export function startFlight(card: HTMLElement, emoji: string, onLeft: () => void
 
     // The new card already takes its space; everything below it starts where it was and
     // slides down (FLIP), so the suggestions move out of the way without re-layout each frame.
+    // The lifted card rides down with them (to where the layout now puts it, measured before the
+    // FLIP offsets it back), then flies up into its slot.
+    const rideY = card.isConnected ? card.getBoundingClientRect().top - from.top : 0;
     const slot = target.closest<HTMLElement>('[data-list-slot]') ?? target;
     const push = slot.offsetHeight + parseFloat(getComputedStyle(slot).marginTop || '0');
+    const PUSH_MS = 420;
     for (let el = slot.closest('section')?.nextElementSibling; el; el = el.nextElementSibling) {
-      (el as HTMLElement).animate([{ transform: `translateY(${-push}px)` }, { transform: 'none' }], { duration: 420, easing: EASE_OUT });
+      (el as HTMLElement).animate([{ transform: `translateY(${-push}px)` }, { transform: 'none' }], { duration: PUSH_MS, easing: EASE_OUT });
     }
+    const rodeDown = `translate(0px, ${rideY}px)`;
+    const ride = ghost.animate([{ transform: 'none' }, { transform: rodeDown }], { duration: PUSH_MS, easing: EASE_OUT, fill: 'forwards' });
 
     const to = target.getBoundingClientRect(); // final: the layout already holds the new card
     const move = `translate(${to.left - from.left}px, ${to.top - from.top}px)`;
-    lift.finished.then(() => {
+    ride.finished.then(() => {
       // Travel while lifted, then settle down into the slot. Uniform scale only: no rotation or squash.
-      const FLY_MS = 700;
-      const flight = ghost.animate(
-        [
-          { offset: 0, transform: LIFTED },
-          { offset: 0.72, transform: `${move} ${LIFTED}`, easing: EASE_OUT },
-          { offset: 1, transform: `${move} scale(1)` },
-        ],
-        { duration: FLY_MS, easing: 'cubic-bezier(0.65, 0, 0.35, 1)', fill: 'forwards' },
-      );
+      const FLY_MS = 640;
+      const flight = ghost.animate([{ transform: rodeDown }, { transform: move }], { duration: FLY_MS, easing: 'cubic-bezier(0.65, 0, 0.35, 1)', fill: 'forwards' });
+      lifter.animate([{ transform: LIFTED, offset: 0 }, { transform: LIFTED, offset: 0.72, easing: EASE_OUT }, { transform: 'scale(1)', offset: 1 }], { duration: FLY_MS, fill: 'forwards' });
       shadow.animate([{ opacity: 1, offset: 0 }, { opacity: 1, offset: 0.72 }, { opacity: 0, offset: 1 }], { duration: FLY_MS, fill: 'forwards' });
       window.setTimeout(onLeft, 240); // clear of its old slot by now
       flight.onfinish = () => {

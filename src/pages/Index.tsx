@@ -1681,7 +1681,9 @@ export default function Index() {
     const observer = new MutationObserver(() => {
       const id = lastCreatedIdRef.current;
       const el = id ? document.querySelector<HTMLElement>(`[data-sortable-id="${id}"]`) : null;
-      if (el) settle(el);
+      // The card's content lands after its wrapper (0px tall until then), so measure in the next
+      // frame callback: still before paint, after the rest of the render is in.
+      if (el) requestAnimationFrame(() => land && settle(el));
     });
     observer.observe(document.body, { childList: true, subtree: true });
     const timer = window.setTimeout(() => settle(null), 3000);
