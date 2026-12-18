@@ -1619,9 +1619,16 @@ export default function Index() {
       if (onboardingSessionRef.current) return setSuggestionsVisible(false);
       const { value } = await Preferences.get({ key: 'countdown_suggestions' }).catch(() => ({ value: null }));
       if (value === '0' || value === 'false') return setSuggestionsVisible(false);
+      // "Reset suggestions" in the iOS Settings app: X'd suggestions come back, shown on this open.
+      const { value: reset } = await Preferences.get({ key: 'reset_suggestions_trigger' }).catch(() => ({ value: null }));
+      if (reset === '1') {
+        localStorage.removeItem(DISMISSED_HOLIDAYS_KEY);
+        setDismissedHolidays([]);
+        await Preferences.set({ key: 'reset_suggestions_trigger', value: '0' }).catch(() => {});
+      }
       const opens = Number(localStorage.getItem('suggestionOpens') || 0) + 1;
       localStorage.setItem('suggestionOpens', String(opens));
-      const show = shouldSuggestOnOpen(opens) || localStorage.getItem('suggestionsPending') === '1';
+      const show = reset === '1' || shouldSuggestOnOpen(opens) || localStorage.getItem('suggestionsPending') === '1';
       localStorage.removeItem('suggestionsPending');
       setSuggestionsVisible(show);
       if (show && isNative) setCalendarBirthdays(await fetchUpcomingBirthdays(SUGGESTION_WINDOW_DAYS));
@@ -1657,13 +1664,17 @@ export default function Index() {
   };
 
   // + on a suggestion creates the countdown straight away; the card flies into the list.
-  const handleAddHoliday = async (s: HolidaySuggestion, card: HTMLElement | null) => {
+  // Resolves once the card has left its suggestion slot (the slot then closes).
+  const handleAddHoliday = async (s: HolidaySuggestion, card: HTMLElement | null): Promise<void> => {
     trigger('medium');
+    let markLeft!: () => void;
+    const left = new Promise<void>((resolve) => { markLeft = resolve; });
     pendingHolidayRef.current = s.id;
     lastCreatedIdRef.current = null;
     // Land as soon as the new card is inserted: a MutationObserver fires before
     // paint, so the card never shows in its slot ahead of the flight.
-    let land = card ? startFlight(card, s.emoji) : null;
+    let land = card ? startFlight(card, s.emoji, markLeft) : null;
+    if (!card) markLeft();
     const settle = (el: HTMLElement | null) => { observer.disconnect(); window.clearTimeout(timer); land?.(el); land = null; };
     const observer = new MutationObserver(() => {
       const id = lastCreatedIdRef.current;
@@ -1683,6 +1694,7 @@ export default function Index() {
     } finally {
       pendingHolidayRef.current = null;
     }
+    return left;
   };
 
   const handleAddNew = async () => {
@@ -2162,7 +2174,7 @@ export default function Index() {
                   >
                     <div className="space-y-2" style={{ backgroundColor: 'hsl(var(--background))', overflow: 'visible' }}>
                       {events.map((event) => (
-                        <div key={event.id}>
+                        <div key={event.id} data-list-slot>
                           <SortableCountdownCard
                             event={event}
                             isSelected={event.id === selectedEventId}

@@ -93,6 +93,26 @@
 			<string>PSToggleSwitchSpecifier</string>
 		</dict>
 		<dict>
+			<key>DefaultValue</key>
+			<string>0</string>
+			<key>Key</key>
+			<string>CapacitorStorage.reset_suggestions_trigger</string>
+			<key>Title</key>
+			<string>Reset suggestions</string>
+			<key>Titles</key>
+			<array>
+				<string>No</string>
+				<string>Reset now</string>
+			</array>
+			<key>Type</key>
+			<string>PSMultiValueSpecifier</string>
+			<key>Values</key>
+			<array>
+				<string>0</string>
+				<string>1</string>
+			</array>
+		</dict>
+		<dict>
 			<key>Title</key>
 			<string>Privacy &amp; Consent</string>
 			<key>Type</key>

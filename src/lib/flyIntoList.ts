@@ -4,9 +4,12 @@
 
 const reducedMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
-/** Call on tap. Returns `land`, to call once the new card is in the DOM (null if it never appeared). */
-export function startFlight(card: HTMLElement, emoji: string): (target: HTMLElement | null) => void {
-  if (reducedMotion() || !card.animate) return () => {};
+/**
+ * Call on tap. Returns `land`, to call once the new card is in the DOM (null if it never appeared).
+ * `onLeft` fires once the card has left its suggestion slot, so the slot can close behind it.
+ */
+export function startFlight(card: HTMLElement, emoji: string, onLeft: () => void): (target: HTMLElement | null) => void {
+  if (reducedMotion() || !card.animate) { onLeft(); return () => {}; }
 
   const from = card.getBoundingClientRect();
   const clone = card.cloneNode(true) as HTMLElement;
@@ -30,16 +33,25 @@ export function startFlight(card: HTMLElement, emoji: string): (target: HTMLElem
     if (!target) {
       clone.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 160, fill: 'forwards' }).onfinish = () => clone.remove();
       card.style.visibility = '';
+      onLeft();
       return;
     }
-    const to = target.getBoundingClientRect();
-    const dx = to.left - from.left;
-    const dy = to.top - from.top;
     target.style.visibility = 'hidden';
 
-    // Wait out the lift, then travel while still lifted and settle down into the slot.
+    // The list opens a gap for the new card (pushing the suggestions down smoothly)
+    // while the card is lifted; the flight starts once the slot is at its final spot.
+    const slot = target.closest<HTMLElement>('[data-list-slot]') ?? target;
+    const gap = slot.animate(
+      [{ height: '0px', marginTop: '0px' }, { height: `${slot.offsetHeight}px`, marginTop: getComputedStyle(slot).marginTop }],
+      { duration: 340, easing: 'cubic-bezier(0.23, 1, 0.32, 1)' },
+    );
+
+    // Travel while still lifted and settle down into the slot.
     // Uniform scale only: no rotation or squash, so it never reads as flipping.
-    lift.finished.then(() => {
+    Promise.all([lift.finished, gap.finished]).then(() => {
+      const to = target.getBoundingClientRect();
+      const dx = to.left - from.left;
+      const dy = to.top - from.top;
       const flight = clone.animate(
         [
           { offset: 0, transform: LIFTED, boxShadow: LIFT_SHADOW },
@@ -48,6 +60,7 @@ export function startFlight(card: HTMLElement, emoji: string): (target: HTMLElem
         ],
         { duration: 760, easing: 'cubic-bezier(0.65, 0, 0.35, 1)', fill: 'forwards' },
       );
+      window.setTimeout(onLeft, 260); // clear of its old slot by now
       flight.onfinish = () => {
         target.style.visibility = '';
         clone.remove();
