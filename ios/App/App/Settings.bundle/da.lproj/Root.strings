@@ -1,0 +1,12 @@
+"Language" = "Sprog";
+"Display" = "Visning";
+"Show elapsed and remaining time in whole days only (e.g. “213 days, 22 hours”) instead of months, weeks and days." = "Vis forløbet og resterende tid i hele dage (f.eks. “213 dage, 22 timer”) i stedet for måneder, uger og dage.";
+"Days-only time format" = "Tid kun i dage";
+"Suggestions" = "Forslag";
+"Now and then, suggest countdowns to upcoming public holidays and to milestone birthdays in your calendar." = "Foreslå en gang imellem nedtællinger til kommende helligdage og runde fødselsdage i din kalender.";
+"Countdown suggestions" = "Forslag til nedtællinger";
+"Privacy & Consent" = "Privatliv og samtykke";
+"Reset Ad Consent" = "Nulstil annoncesamtykke";
+"No" = "Nej";
+"Reset now" = "Nulstil nu";
+"Reset suggestions" = "Nulstil forslag";

@@ -71,6 +71,48 @@
 			<string>PSToggleSwitchSpecifier</string>
 		</dict>
 		<dict>
+			<key>FooterText</key>
+			<string>Now and then, suggest countdowns to upcoming public holidays and to milestone birthdays in your calendar.</string>
+			<key>Title</key>
+			<string>Suggestions</string>
+			<key>Type</key>
+			<string>PSGroupSpecifier</string>
+		</dict>
+		<dict>
+			<key>DefaultValue</key>
+			<string>1</string>
+			<key>FalseValue</key>
+			<string>0</string>
+			<key>Key</key>
+			<string>CapacitorStorage.countdown_suggestions</string>
+			<key>Title</key>
+			<string>Countdown suggestions</string>
+			<key>TrueValue</key>
+			<string>1</string>
+			<key>Type</key>
+			<string>PSToggleSwitchSpecifier</string>
+		</dict>
+		<dict>
+			<key>DefaultValue</key>
+			<string>0</string>
+			<key>Key</key>
+			<string>CapacitorStorage.reset_suggestions_trigger</string>
+			<key>Title</key>
+			<string>Reset suggestions</string>
+			<key>Titles</key>
+			<array>
+				<string>No</string>
+				<string>Reset now</string>
+			</array>
+			<key>Type</key>
+			<string>PSMultiValueSpecifier</string>
+			<key>Values</key>
+			<array>
+				<string>0</string>
+				<string>1</string>
+			</array>
+		</dict>
+		<dict>
 			<key>Title</key>
 			<string>Privacy &amp; Consent</string>
 			<key>Type</key>

@@ -114,6 +114,11 @@ function findClosestColorIndex(hex: string): number {
   return closestIndex;
 }
 
+/** The palette colour the editor picks for an emoji; reuse it wherever a countdown is created with a preset emoji. */
+export function colorForEmoji(emoji: string): string {
+  return COLOR_PALETTE[findClosestColorIndex(emojiToHex(emoji))];
+}
+
 export function ColorWheelPicker({ value, onChange, emoji, onManualChange, peekOnMount = false }: ColorWheelPickerProps) {
   const { trigger } = useHaptic();
   const [selectedIndex, setSelectedIndex] = useState(() => findClosestColorIndex(value));
@@ -270,8 +275,7 @@ export function ColorWheelPicker({ value, onChange, emoji, onManualChange, peekO
     
     // Update color if emoji changed and not manually changed
     if (emojiChanged && !hasManualChangeRef.current && emblaApi) {
-      const emojiHex = emojiToHex(emoji);
-      const emojiColorIndex = findClosestColorIndex(emojiHex);
+      const emojiColorIndex = findClosestColorIndex(emojiToHex(emoji));
       const emojiColor = COLOR_PALETTE[emojiColorIndex];
       
       if (emojiColor) {

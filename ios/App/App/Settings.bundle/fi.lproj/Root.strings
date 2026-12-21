@@ -1,0 +1,12 @@
+"Language" = "Kieli";
+"Display" = "Näyttö";
+"Show elapsed and remaining time in whole days only (e.g. “213 days, 22 hours”) instead of months, weeks and days." = "Näytä kulunut ja jäljellä oleva aika kokonaisina päivinä (esim. “213 päivää, 22 tuntia”) kuukausien, viikkojen ja päivien sijaan.";
+"Days-only time format" = "Aika vain päivinä";
+"Suggestions" = "Ehdotukset";
+"Now and then, suggest countdowns to upcoming public holidays and to milestone birthdays in your calendar." = "Ehdota silloin tällöin laskureita tuleviin juhlapyhiin ja kalenterisi merkkipäiviin.";
+"Countdown suggestions" = "Laskuriehdotukset";
+"Privacy & Consent" = "Yksityisyys ja suostumus";
+"Reset Ad Consent" = "Nollaa mainossuostumus";
+"No" = "Ei";
+"Reset now" = "Nollaa nyt";
+"Reset suggestions" = "Nollaa ehdotukset";

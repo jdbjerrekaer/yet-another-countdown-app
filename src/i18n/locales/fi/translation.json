@@ -327,5 +327,35 @@
   },
   "liveActivity": {
     "yearsToday": "{{count}} vuotta tänään"
+  },
+  "holidays": {
+    "sectionTitle_one": "Laskuriehdotus",
+    "sectionTitle_other": "Laskuriehdotukset",
+    "add": "Lisää",
+    "addAria": "Lisää laskuri: {{name}}",
+    "dismissAria": "Piilota {{name}}",
+    "turns": "Täyttää {{age}}",
+    "names": {
+      "newYear": "Uusivuosi",
+      "easter": "Pääsiäinen",
+      "ascension": "Helatorstai",
+      "christmasEve": "Jouluaatto",
+      "christmasDay": "Joulu",
+      "labourDay": "Vappu",
+      "midsummerEve": "Juhannusaatto",
+      "epiphany": "Loppiainen",
+      "nationalDay": "Kansallispäivä",
+      "constitutionDay": "Perustuslain päivä",
+      "independenceDay": "Itsenäisyyspäivä",
+      "germanUnityDay": "Saksan yhtenäisyyden päivä",
+      "bastilleDay": "Bastiljin päivä",
+      "republicDay": "Tasavallan päivä",
+      "ferragosto": "Ferragosto",
+      "freedomDay": "Vapauden päivä",
+      "portugalDay": "Portugalin päivä",
+      "memorialDay": "Memorial Day",
+      "thanksgiving": "Kiitospäivä",
+      "canadaDay": "Kanadan päivä"
+    }
   }
 }

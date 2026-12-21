@@ -58,6 +58,12 @@ import { PurchasesManager } from '@/lib/purchases/purchasesManager';
 import { createCountdownEvent, hasEventChanged, removeCountdownEvent, updateCountdownEvent } from '@/lib/countdownEvents';
 import { syncLiveActivities } from '@/lib/liveActivities';
 import BuildInfo from '@/plugins/BuildInfoPlugin';
+import { HolidaySuggestions } from '@/components/HolidaySuggestions';
+import { colorForEmoji } from '@/components/ColorWheelPicker';
+import { startFlight } from '@/lib/flyIntoList';
+import { CalendarBirthday, HolidaySuggestion, pickHolidaySuggestions, resolveHolidayCountry, shouldSuggestOnOpen, SUGGESTION_WINDOW_DAYS } from '@/lib/holidays';
+import { fetchUpcomingBirthdays } from '@/lib/calendarImport';
+import { Preferences } from '@capacitor/preferences';
 
 const WIDGET_SIZES: { id: WidgetSize; labelKey: string }[] = [
   { id: 'small', labelKey: 'widget.sizes.small' },
@@ -176,6 +182,8 @@ function TripleWidgetPreview({
     />
   );
 }
+
+const DISMISSED_HOLIDAYS_KEY = 'holidaySuggestionsHidden';
 
 export default function Index() {
   const { t, i18n } = useTranslation();
@@ -298,6 +306,23 @@ export default function Index() {
   // they grow back in instead of popping into the list fully formed.
   const [restoringIds, setRestoringIds] = useState<string[]>([]);
   const [importPrefillData, setImportPrefillData] = useState<EventImportPayload | null>(null);
+  // Public-holiday suggestions: country from the App Store storefront, else the
+  // device region. Dismissed ids are `${country}:${key}:${year}`.
+  const [holidayCountry, setHolidayCountry] = useState<string | null>(null);
+  // Builds 85-87 also wrote here when a suggestion was added, so a deleted one never
+  // came back. The new key keeps only X taps; the old list is dropped once.
+  const [dismissedHolidays, setDismissedHolidays] = useState<string[]>(() => {
+    localStorage.removeItem('holidaySuggestionsDismissed');
+    try { return JSON.parse(localStorage.getItem(DISMISSED_HOLIDAYS_KEY) || '[]'); } catch { return []; }
+  });
+  const pendingHolidayRef = useRef<string | null>(null);
+  const lastCreatedIdRef = useRef<string | null>(null);
+  // Decided once per app open (launch or return from background).
+  const [suggestionsVisible, setSuggestionsVisible] = useState(false);
+  // The launch that meets first-run onboarding is its own experience: none of
+  // that session's opens count toward suggestions.
+  const onboardingSessionRef = useRef(!localStorage.getItem('firstRunShown'));
+  const [calendarBirthdays, setCalendarBirthdays] = useState<CalendarBirthday[]>([]);
   const [canSaveForm, setCanSaveForm] = useState(false);
   const [canImportCalendar, setCanImportCalendar] = useState(false);
   const datePickerModalRef = useRef<DatePickerModalRef>(null);
@@ -1363,6 +1388,8 @@ export default function Index() {
 
   const handleSave = async (title: string, date: Date, emoji: string, isRecurring: boolean, hasSpecificTime: boolean, emojiColor?: string, emojiShape?: EmojiShape, invertTimeFormat?: boolean) => {
     const saveKind = editingEvent ? 'edit' : 'create';
+    // Accepting our own suggestion should not be answered with an interstitial.
+    const fromSuggestion = !editingEvent && !!pendingHolidayRef.current;
 
     // ponytail: unchanged edit = same as cancel, no rescheduling and no "changes saved" toast
     if (editingEvent && !hasEventChanged(editingEvent, {
@@ -1416,8 +1443,11 @@ export default function Index() {
         hasTime: hasSpecificTime,
         invertTimeFormat,
       }, generateId());
+      lastCreatedIdRef.current = newEvent.id;
       setEvents(prev => [...prev, newEvent]);
       setSelectedEventId(newEvent.id);
+      // A suggestion that became a countdown is hidden while that countdown exists
+      // (pickHolidaySuggestions skips covered dates); delete it and it comes back until X.
       
       // Schedule notification for the new event
       const targetDateForNotification = isRecurring 
@@ -1461,7 +1491,7 @@ export default function Index() {
       return;
     }
 
-    void AdsManager.maybeShowInterstitialAfterSave({ kind: saveKind });
+    void AdsManager.maybeShowInterstitialAfterSave({ kind: saveKind, skipAd: fromSuggestion });
   };
 
   const handleEdit = (event: CountdownEvent) => {
@@ -1573,6 +1603,104 @@ export default function Index() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isNative, events, i18n.language]);
 
+  useEffect(() => {
+    const deviceRegion = () => { try { return new Intl.Locale(navigator.language).maximize().region; } catch { return undefined; } };
+    if (!isNative) { setHolidayCountry(resolveHolidayCountry(deviceRegion())); return; }
+    BuildInfo.getRegion()
+      .then(({ storefront, device }) => setHolidayCountry(resolveHolidayCountry(storefront, device, deviceRegion())))
+      .catch(() => setHolidayCountry(resolveHolidayCountry(deviceRegion())));
+  }, [isNative]);
+
+  // Not on every open: only every few opens, never in the onboarding session,
+  // and never when "Countdown suggestions" is off in the iOS Settings app.
+  // A turn that loses to a takeover (below) carries over to the next open.
+  useEffect(() => {
+    const onOpen = async () => {
+      if (onboardingSessionRef.current) return setSuggestionsVisible(false);
+      const { value } = await Preferences.get({ key: 'countdown_suggestions' }).catch(() => ({ value: null }));
+      if (value === '0' || value === 'false') return setSuggestionsVisible(false);
+      // "Reset suggestions" in the iOS Settings app: X'd suggestions come back, shown on this open.
+      const { value: reset } = await Preferences.get({ key: 'reset_suggestions_trigger' }).catch(() => ({ value: null }));
+      if (reset === '1') {
+        localStorage.removeItem(DISMISSED_HOLIDAYS_KEY);
+        setDismissedHolidays([]);
+        await Preferences.set({ key: 'reset_suggestions_trigger', value: '0' }).catch(() => {});
+      }
+      const opens = Number(localStorage.getItem('suggestionOpens') || 0) + 1;
+      localStorage.setItem('suggestionOpens', String(opens));
+      let countdowns = 0;
+      try { countdowns = (JSON.parse(localStorage.getItem('countdowns') || '[]') as unknown[]).length; } catch { /* none */ }
+      const show = reset === '1' || shouldSuggestOnOpen(opens, countdowns) || localStorage.getItem('suggestionsPending') === '1';
+      localStorage.removeItem('suggestionsPending');
+      setSuggestionsVisible(show);
+      if (show && isNative) setCalendarBirthdays(await fetchUpcomingBirthdays(SUGGESTION_WINDOW_DAYS));
+    };
+    void onOpen();
+    if (!isNative) return;
+    const handle = CapacitorApp.addListener('appStateChange', ({ isActive }) => { if (isActive) void onOpen(); });
+    return () => { void handle.then(h => h.remove()); };
+  }, [isNative]);
+
+  // One ask per open: when the app itself takes over the screen (tracking
+  // pre-prompt, widget confirmation), suggestions step aside for this open.
+  // The editor and remove-ads sheet are user-opened, so they don't count.
+  const isAppTakeoverOpen = isTrackingConsentOpen || isWidgetOnboardingOpen || isFirstRunOpen;
+  useEffect(() => {
+    if (!isAppTakeoverOpen || !suggestionsVisible) return;
+    setSuggestionsVisible(false);
+    localStorage.setItem('suggestionsPending', '1');
+  }, [isAppTakeoverOpen, suggestionsVisible]);
+
+  const holidaySuggestions = suggestionsVisible
+    ? pickHolidaySuggestions(holidayCountry, events, dismissedHolidays, new Date(), calendarBirthdays)
+    : [];
+
+  const dismissHoliday = (id: string) => {
+    setDismissedHolidays(prev => {
+      // Ids carry the year, so drop last year's to keep the list short.
+      const year = new Date().getFullYear();
+      const next = [...prev.filter(d => Number(d.split(':')[2]) >= year), id];
+      localStorage.setItem(DISMISSED_HOLIDAYS_KEY, JSON.stringify(next));
+      return next;
+    });
+  };
+
+  // + on a suggestion creates the countdown straight away; the card flies into the list.
+  // Resolves once the card has left its suggestion slot (the slot then closes).
+  const handleAddHoliday = async (s: HolidaySuggestion, card: HTMLElement | null): Promise<void> => {
+    trigger('medium');
+    let markLeft!: () => void;
+    const left = new Promise<void>((resolve) => { markLeft = resolve; });
+    pendingHolidayRef.current = s.id;
+    lastCreatedIdRef.current = null;
+    // Land as soon as the new card is inserted: a MutationObserver fires before
+    // paint, so the card never shows in its slot ahead of the flight.
+    let land = card ? startFlight(card, s.emoji, markLeft) : null;
+    if (!card) markLeft();
+    const settle = (el: HTMLElement | null) => { observer.disconnect(); window.clearTimeout(timer); land?.(el); land = null; };
+    const observer = new MutationObserver(() => {
+      const id = lastCreatedIdRef.current;
+      const el = id ? document.querySelector<HTMLElement>(`[data-sortable-id="${id}"]`) : null;
+      // The card's content lands after its wrapper (0px tall until then), so measure in the next
+      // frame callback: still before paint, after the rest of the render is in.
+      if (el) requestAnimationFrame(() => land && settle(el));
+    });
+    observer.observe(document.body, { childList: true, subtree: true });
+    const timer = window.setTimeout(() => settle(null), 3000);
+    // Birthdays start from the birth year so the card shows which one it is (#30).
+    const target = new Date(s.date);
+    if (s.age) target.setFullYear(target.getFullYear() - s.age);
+    try {
+      await handleSave(s.label ?? t(`holidays.names.${s.key}`), target, s.emoji, s.isRecurring, s.hasTime, colorForEmoji(s.emoji));
+    } catch (e) {
+      settle(null); // save failed: put the card back
+      throw e;
+    } finally {
+      pendingHolidayRef.current = null;
+    }
+    return left;
+  };
+
   const handleAddNew = async () => {
     console.log('handleAddNew called');
     trigger('medium');
@@ -1596,6 +1724,7 @@ export default function Index() {
     setIsModalOpen(false);
     setEditingEvent(null);
     setImportPrefillData(null);
+    pendingHolidayRef.current = null;
   };
 
   const handleOpenRemoveAds = () => {
@@ -2023,6 +2152,9 @@ export default function Index() {
               >
                 {t('app.orImportFromCalendar')}
               </button>
+              <div className="w-full mt-12">
+                <HolidaySuggestions suggestions={holidaySuggestions} onAdd={handleAddHoliday} onDismiss={(s) => dismissHoliday(s.id)} />
+              </div>
             </div>
           ) : (
             <div className="space-y-8 animate-fade-in">
@@ -2046,7 +2178,7 @@ export default function Index() {
                   >
                     <div className="space-y-2" style={{ backgroundColor: 'hsl(var(--background))', overflow: 'visible' }}>
                       {events.map((event) => (
-                        <div key={event.id}>
+                        <div key={event.id} data-list-slot>
                           <SortableCountdownCard
                             event={event}
                             isSelected={event.id === selectedEventId}
@@ -2117,6 +2249,8 @@ export default function Index() {
                   </DragOverlay>
                 </DndContext>
               </section>
+
+              <HolidaySuggestions suggestions={holidaySuggestions} onAdd={handleAddHoliday} onDismiss={(s) => dismissHoliday(s.id)} />
 
               {/* Widget preview section - only show on web, not native apps */}
               {selectedEvent && !isNative && (
@@ -2278,6 +2412,7 @@ export default function Index() {
         initialEmojiShape={editingEvent?.emojiShape}
         initialInvertTimeFormat={editingEvent?.invertTimeFormat}
         initialIsRecurring={editingEvent?.isRecurring ?? importPrefillData?.isRecurring}
+        initialHasTime={!editingEvent && !!importPrefillData?.hasTime}
         initialIsImported={editingEvent?.isImported}
         initialImportedFrom={editingEvent?.importedFrom}
         isEditing={!!editingEvent}

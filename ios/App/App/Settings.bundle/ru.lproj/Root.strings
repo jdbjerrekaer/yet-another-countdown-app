@@ -1,0 +1,12 @@
+"Language" = "Язык";
+"Display" = "Отображение";
+"Show elapsed and remaining time in whole days only (e.g. “213 days, 22 hours”) instead of months, weeks and days." = "Показывать прошедшее и оставшееся время только в целых днях (например, «213 дней, 22 часа») вместо месяцев, недель и дней.";
+"Days-only time format" = "Время только в днях";
+"Suggestions" = "Предложения";
+"Now and then, suggest countdowns to upcoming public holidays and to milestone birthdays in your calendar." = "Время от времени предлагать отсчёты до ближайших праздников и юбилеев из вашего календаря.";
+"Countdown suggestions" = "Предложения отсчётов";
+"Privacy & Consent" = "Конфиденциальность и согласие";
+"Reset Ad Consent" = "Сбросить согласие на рекламу";
+"No" = "Нет";
+"Reset now" = "Сбросить сейчас";
+"Reset suggestions" = "Сбросить предложения";

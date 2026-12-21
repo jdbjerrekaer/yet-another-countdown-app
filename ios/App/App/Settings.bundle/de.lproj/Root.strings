@@ -1,0 +1,12 @@
+"Language" = "Sprache";
+"Display" = "Anzeige";
+"Show elapsed and remaining time in whole days only (e.g. “213 days, 22 hours”) instead of months, weeks and days." = "Vergangene und verbleibende Zeit nur in ganzen Tagen anzeigen (z. B. „213 Tage, 22 Stunden“) statt in Monaten, Wochen und Tagen.";
+"Days-only time format" = "Zeit nur in Tagen";
+"Suggestions" = "Vorschläge";
+"Now and then, suggest countdowns to upcoming public holidays and to milestone birthdays in your calendar." = "Ab und zu Countdowns zu kommenden Feiertagen und runden Geburtstagen aus deinem Kalender vorschlagen.";
+"Countdown suggestions" = "Countdown-Vorschläge";
+"Privacy & Consent" = "Datenschutz & Einwilligung";
+"Reset Ad Consent" = "Werbeeinwilligung zurücksetzen";
+"No" = "Nein";
+"Reset now" = "Jetzt zurücksetzen";
+"Reset suggestions" = "Vorschläge zurücksetzen";

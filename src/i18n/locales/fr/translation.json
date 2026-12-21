@@ -327,5 +327,35 @@
   },
   "liveActivity": {
     "yearsToday": "{{count}} ans aujourd'hui"
+  },
+  "holidays": {
+    "sectionTitle_one": "Compte à rebours suggéré",
+    "sectionTitle_other": "Comptes à rebours suggérés",
+    "add": "Ajouter",
+    "addAria": "Ajouter un compte à rebours pour {{name}}",
+    "dismissAria": "Masquer {{name}}",
+    "turns": "Aura {{age}} ans",
+    "names": {
+      "newYear": "Nouvel An",
+      "easter": "Pâques",
+      "ascension": "Ascension",
+      "christmasEve": "Réveillon de Noël",
+      "christmasDay": "Noël",
+      "labourDay": "Fête du Travail",
+      "midsummerEve": "Veille de la Saint-Jean",
+      "epiphany": "Épiphanie",
+      "nationalDay": "Fête nationale",
+      "constitutionDay": "Jour de la Constitution",
+      "independenceDay": "Fête de l'Indépendance",
+      "germanUnityDay": "Jour de l'Unité allemande",
+      "bastilleDay": "Fête nationale",
+      "republicDay": "Fête de la République",
+      "ferragosto": "Ferragosto",
+      "freedomDay": "Jour de la Liberté",
+      "portugalDay": "Jour du Portugal",
+      "memorialDay": "Memorial Day",
+      "thanksgiving": "Action de grâce",
+      "canadaDay": "Fête du Canada"
+    }
   }
 }

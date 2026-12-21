@@ -327,5 +327,35 @@
   },
   "liveActivity": {
     "yearsToday": "{{count}} anos hoje"
+  },
+  "holidays": {
+    "sectionTitle_one": "Contagem sugerida",
+    "sectionTitle_other": "Contagens sugeridas",
+    "add": "Adicionar",
+    "addAria": "Adicionar contagem para {{name}}",
+    "dismissAria": "Ocultar {{name}}",
+    "turns": "Faz {{age}} anos",
+    "names": {
+      "newYear": "Ano Novo",
+      "easter": "Páscoa",
+      "ascension": "Dia da Ascensão",
+      "christmasEve": "Véspera de Natal",
+      "christmasDay": "Natal",
+      "labourDay": "Dia do Trabalhador",
+      "midsummerEve": "Véspera de São João",
+      "epiphany": "Dia de Reis",
+      "nationalDay": "Dia Nacional",
+      "constitutionDay": "Dia da Constituição",
+      "independenceDay": "Dia da Independência",
+      "germanUnityDay": "Dia da Unidade Alemã",
+      "bastilleDay": "Dia da Bastilha",
+      "republicDay": "Festa da República",
+      "ferragosto": "Ferragosto",
+      "freedomDay": "Dia da Liberdade",
+      "portugalDay": "Dia de Portugal",
+      "memorialDay": "Memorial Day",
+      "thanksgiving": "Dia de Ação de Graças",
+      "canadaDay": "Dia do Canadá"
+    }
   }
 }

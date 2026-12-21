@@ -327,5 +327,35 @@
   },
   "liveActivity": {
     "yearsToday": "{{count}} år i dag"
+  },
+  "holidays": {
+    "sectionTitle_one": "Forslag til nedtelling",
+    "sectionTitle_other": "Forslag til nedtellinger",
+    "add": "Legg til",
+    "addAria": "Legg til nedtelling til {{name}}",
+    "dismissAria": "Skjul {{name}}",
+    "turns": "Fyller {{age}}",
+    "names": {
+      "newYear": "Nyttår",
+      "easter": "Påske",
+      "ascension": "Kristi himmelfartsdag",
+      "christmasEve": "Julaften",
+      "christmasDay": "Jul",
+      "labourDay": "1. mai",
+      "midsummerEve": "Sankthansaften",
+      "epiphany": "Hellig tre kongers dag",
+      "nationalDay": "Nasjonaldagen",
+      "constitutionDay": "17. mai",
+      "independenceDay": "Uavhengighetsdagen",
+      "germanUnityDay": "Tysklands enhetsdag",
+      "bastilleDay": "Bastilledagen",
+      "republicDay": "Republikkens dag",
+      "ferragosto": "Ferragosto",
+      "freedomDay": "Frihetsdagen",
+      "portugalDay": "Portugals dag",
+      "memorialDay": "Memorial Day",
+      "thanksgiving": "Thanksgiving",
+      "canadaDay": "Canada Day"
+    }
   }
 }
